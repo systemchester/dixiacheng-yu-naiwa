@@ -1,0 +1,79 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/idles/brawler.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="f4"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f5"]
+atlas = ExtResource("sheet")
+region = Rect2(153, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f6"]
+atlas = ExtResource("sheet")
+region = Rect2(306, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f7"]
+atlas = ExtResource("sheet")
+region = Rect2(459, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f8"]
+atlas = ExtResource("sheet")
+region = Rect2(612, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f9"]
+atlas = ExtResource("sheet")
+region = Rect2(765, 0, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f10"]
+atlas = ExtResource("sheet")
+region = Rect2(0, 189, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f11"]
+atlas = ExtResource("sheet")
+region = Rect2(153, 189, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f12"]
+atlas = ExtResource("sheet")
+region = Rect2(306, 189, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f13"]
+atlas = ExtResource("sheet")
+region = Rect2(459, 189, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f14"]
+atlas = ExtResource("sheet")
+region = Rect2(612, 189, 153, 189)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="f15"]
+atlas = ExtResource("sheet")
+region = Rect2(765, 189, 153, 189)
+filter_clip = true
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("f4")},
+{"duration": 1.0, "texture": SubResource("f5")},
+{"duration": 1.0, "texture": SubResource("f6")},
+{"duration": 1.0, "texture": SubResource("f7")},
+{"duration": 1.0, "texture": SubResource("f8")},
+{"duration": 1.0, "texture": SubResource("f9")},
+{"duration": 1.0, "texture": SubResource("f10")},
+{"duration": 1.0, "texture": SubResource("f11")},
+{"duration": 1.0, "texture": SubResource("f12")},
+{"duration": 1.0, "texture": SubResource("f13")},
+{"duration": 1.0, "texture": SubResource("f14")},
+{"duration": 1.0, "texture": SubResource("f15")}], "loop": true, "name": &"idle", "speed": 12.0}]
+metadata/foot = Vector2(76, 171)
+metadata/standing_height = 151.0

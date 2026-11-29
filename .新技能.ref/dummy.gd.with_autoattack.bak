@@ -1,0 +1,134 @@
+extends Node2D
+
+const FlashFx = preload("res://effects/flash_fx.gd")
+const LAUNCH_SPEED := 430.0
+const JUGGLE_SPEED := 250.0
+const AIR_GRAVITY := 1400.0
+const ATTACK_INTERVAL := 10.0  # 自动攻击周期（秒）
+const TELEGRAPH_TIME := 0.48   # 攻击预警时长：tween 摇晃这段时间后挥击
+const HIT_GRACE := 1.0         # 受击后多久内视为「正在遭受攻击」，期间不出手
+
+signal struck(damage: int)
+signal counter_swing(heavy: bool)
+
+@onready var art: Sprite2D = $Body
+@onready var shadow: Polygon2D = $Shadow
+var wobble := 0.0
+var flash := 0.0
+var telegraph := 0.0
+var next_heavy := false
+var sway_dir := 1
+var air_elevation := 0.0
+var air_speed := 0.0
+var airborne := false
+var pull_x := 0.0             # 噬魂吸取：相对原位的横向偏移
+var pull_target_x := 0.0      # 吸取目标偏移
+var pull_active := false
+var spit_speed := 0.0         # 喷出：横向击飞速度
+var attack_clock: float = ATTACK_INTERVAL  # 距下次自动攻击的倒计时
+var hit_grace: float = 0.0    # >0 表示刚挨过打，本轮自动攻击跳过
+var shake_amp: float = 0.0    # 预警摇晃幅度，由 Tween 平滑驱动（不直接摇 rotation，避免和受击 wobble 打架）
+var _telegraph_tween: Tween = null
+
+func receive_hit(damage: int, direction: int, launch: float = 0.0) -> void:
+	sway_dir = direction
+	wobble = 1.0
+	flash = 0.085
+	$Impact.play()
+	hit_grace = HIT_GRACE
+	_cancel_telegraph()
+	if launch > 0.0:
+		# 挑空命中：launch 为强度（1.0=上挑整挑，0.6=普攻第三段小浮空），按比例给初速度
+		airborne = true
+		air_speed = maxf(air_speed, LAUNCH_SPEED * launch)
+		air_elevation = maxf(air_elevation, 1.0)
+	elif airborne:
+		# 空中受击：刷新滞空，让木桩被继续击打在空中
+		air_speed = maxf(air_speed, JUGGLE_SPEED)
+	_spawn_impact(direction)
+	struck.emit(damage)
+
+func _spawn_impact(direction: int) -> void:
+	# 木桩中心约在根节点上方 66px（Body offset -38 × scale 1.65），随升空抬高。
+	var center: Vector2 = global_position + Vector2(0.0, -66.0 - air_elevation)
+	FlashFx.spawn(get_tree().current_scene, 2, center, 1, 1.7, 0.13, Color(1.0, 0.86, 0.6, 1.0))
+	var cross := FlashFx.spawn(get_tree().current_scene, 5, center, 1, 1.3, 0.13, Color(1.0, 0.95, 0.78, 1.0))
+	cross.rotation = deg_to_rad(90.0)
+
+## 噬魂吸取：把木桩美术体平滑拉到相对原位 pull_x 的位置（判定根点不动）。
+func pull_toward(offset_x: float) -> void:
+	pull_active = true
+	pull_target_x = offset_x
+
+func release_pull() -> void:
+	pull_active = false
+
+## 噬魂喷出：横向击飞 + 挑飞。
+func spit_out(direction: int) -> void:
+	pull_active = false
+	spit_speed = direction * 420.0
+	airborne = true
+	air_speed = maxf(air_speed, JUGGLE_SPEED)
+	air_elevation = maxf(air_elevation, 1.0)
+
+## 进入攻击预警：tween 平滑驱动摇晃 TELEGRAPH_TIME 秒，摇完发出 counter_swing 挥击。
+## 预警期间被击中会作废本轮（见 _cancel_telegraph）。
+func counter() -> void:
+	if telegraph > 0.0:
+		return
+	telegraph = TELEGRAPH_TIME
+	_telegraph_tween = create_tween()
+	_telegraph_tween.tween_property(self, "shake_amp", 1.0, TELEGRAPH_TIME * 0.4)
+	_telegraph_tween.tween_property(self, "shake_amp", 0.0, TELEGRAPH_TIME * 0.6)
+
+## 受击打断预警：本轮攻击作废，不发 counter_swing。
+func _cancel_telegraph() -> void:
+	if _telegraph_tween != null and _telegraph_tween.is_valid():
+		_telegraph_tween.kill()
+	_telegraph_tween = null
+	shake_amp = 0.0
+	telegraph = 0.0
+
+func _physics_process(delta: float) -> void:
+	if airborne:
+		air_speed -= AIR_GRAVITY * delta
+		air_elevation += air_speed * delta
+		if air_elevation <= 0.0:
+			air_elevation = 0.0
+			air_speed = 0.0
+			airborne = false
+	# 自动攻击节拍：每 ATTACK_INTERVAL 秒尝试出手一次。
+	# 只有「在地面 且 不在受击窗口内」才出手，否则整轮跳过等下个周期。
+	hit_grace = maxf(0.0, hit_grace - delta)
+	attack_clock -= delta
+	if attack_clock <= 0.0:
+		attack_clock = ATTACK_INTERVAL
+		if not airborne and hit_grace <= 0.0:
+			counter()
+	if pull_active:
+		pull_x = move_toward(pull_x, pull_target_x, 260.0 * delta)
+		spit_speed = 0.0
+	else:
+		if spit_speed != 0.0:
+			pull_x += spit_speed * delta
+			spit_speed = move_toward(spit_speed, 0.0, 900.0 * delta)
+		pull_x = move_toward(pull_x, 0.0, 140.0 * delta)
+	art.position.x = pull_x
+	art.position.y = -air_elevation
+	var shrink := 1.0 - clampf(air_elevation / 260.0, 0.0, 0.45)
+	shadow.scale = Vector2(shrink, shrink)
+	if telegraph > 0.0:
+		telegraph = maxf(0, telegraph - delta)
+		if telegraph == 0:
+			counter_swing.emit(next_heavy)
+			next_heavy = not next_heavy
+			wobble = 0.9
+	wobble = maxf(0.0, wobble - delta * 2.5)
+	flash = maxf(0.0, flash - delta)
+	art.rotation = sin((1.0-wobble) * 12.0) * wobble * 0.16 * sway_dir + sin(telegraph * 46.0) * shake_amp * 0.18
+	if flash > 0.0:
+		art.modulate = Color(2.2, 1.8, 1.3)
+	elif telegraph > 0.0:
+		art.modulate = Color(1.6, 0.75, 0.58)
+	else:
+		art.modulate = Color.WHITE

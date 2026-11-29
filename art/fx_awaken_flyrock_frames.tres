@@ -1,0 +1,66 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/fx_awaken_flyrock.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="F0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 62, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F1"]
+atlas = ExtResource("1")
+region = Rect2(62, 0, 62, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F2"]
+atlas = ExtResource("1")
+region = Rect2(124, 0, 62, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F3"]
+atlas = ExtResource("1")
+region = Rect2(186, 0, 62, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F4"]
+atlas = ExtResource("1")
+region = Rect2(248, 0, 62, 100)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F5"]
+atlas = ExtResource("1")
+region = Rect2(310, 0, 62, 100)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("F0")}],
+"loop": 0,
+"name": &"r0",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("F1")}],
+"loop": 0,
+"name": &"r1",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("F2")}],
+"loop": 0,
+"name": &"r2",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("F3")}],
+"loop": 0,
+"name": &"r3",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("F4")}],
+"loop": 0,
+"name": &"r4",
+"speed": 18.0
+}, {
+"frames": [{"duration": 1.0, "texture": SubResource("F5")}],
+"loop": 0,
+"name": &"r5",
+"speed": 18.0
+}]

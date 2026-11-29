@@ -1,0 +1,805 @@
+{
+  "source": "素材/视频素材/奶蛙/jineng/二觉大奶狗/3狗站立阶段/三四五.png",
+  "note": "三四五阶段 52 帧（用户 2026-11-25 自创）：变身0-5/金蛙6-17/风暴18-23/金球轨道24-29/龙卷30-47/收尾爆开48-51；@30fps=1.7333s（fps 未单独拍板，默认对齐一二阶段 30fps）；512 网格 LANCZOS 缩 384；真透明直通；普通混合 z14 在 allinone(z15) 下方；从 allinone 帧21(elapsed 0.7s)起播；锚点按蛙期脚底 421 对齐（容器 y=-124，Player 原点=脚底）",
+  "canvas": [
+    384,
+    384
+  ],
+  "n_frames": 52,
+  "fps": 30.0,
+  "grid": [
+    6,
+    9
+  ],
+  "src_cell": 512,
+  "frames": [
+    {
+      "frame": 0,
+      "source": "row0col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 1,
+      "source": "row0col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 2,
+      "source": "row0col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 3,
+      "source": "row0col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 4,
+      "source": "row0col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 5,
+      "source": "row0col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 6,
+      "source": "row1col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        144,
+        271,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 7,
+      "source": "row1col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        127,
+        147,
+        269,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 8,
+      "source": "row1col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        126,
+        144,
+        260,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 9,
+      "source": "row1col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        146,
+        260,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 10,
+      "source": "row1col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        145,
+        260,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 11,
+      "source": "row1col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        127,
+        148,
+        260,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 12,
+      "source": "row2col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        127,
+        145,
+        260,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 13,
+      "source": "row2col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        128,
+        142,
+        262,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 14,
+      "source": "row2col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        121,
+        147,
+        267,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 15,
+      "source": "row2col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        125,
+        169,
+        263,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 16,
+      "source": "row2col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        125,
+        183,
+        263,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 17,
+      "source": "row2col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        121,
+        164,
+        262,
+        318
+      ],
+      "foot_bottom_384": 318
+    },
+    {
+      "frame": 18,
+      "source": "row3col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        120,
+        164,
+        263,
+        319
+      ],
+      "foot_bottom_384": 319
+    },
+    {
+      "frame": 19,
+      "source": "row3col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        78,
+        160,
+        304,
+        323
+      ],
+      "foot_bottom_384": 323
+    },
+    {
+      "frame": 20,
+      "source": "row3col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        76,
+        158,
+        306,
+        326
+      ],
+      "foot_bottom_384": 326
+    },
+    {
+      "frame": 21,
+      "source": "row3col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        76,
+        154,
+        308,
+        326
+      ],
+      "foot_bottom_384": 326
+    },
+    {
+      "frame": 22,
+      "source": "row3col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        76,
+        156,
+        308,
+        326
+      ],
+      "foot_bottom_384": 326
+    },
+    {
+      "frame": 23,
+      "source": "row3col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        77,
+        158,
+        305,
+        333
+      ],
+      "foot_bottom_384": 333
+    },
+    {
+      "frame": 24,
+      "source": "row4col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        76,
+        152,
+        300,
+        313
+      ],
+      "foot_bottom_384": 313
+    },
+    {
+      "frame": 25,
+      "source": "row4col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        70,
+        151,
+        313,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 26,
+      "source": "row4col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        67,
+        141,
+        314,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 27,
+      "source": "row4col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        61,
+        136,
+        318,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 28,
+      "source": "row4col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        52,
+        131,
+        332,
+        312
+      ],
+      "foot_bottom_384": 312
+    },
+    {
+      "frame": 29,
+      "source": "row4col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        37,
+        127,
+        340,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 30,
+      "source": "row5col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        33,
+        118,
+        335,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 31,
+      "source": "row5col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        31,
+        112,
+        336,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 32,
+      "source": "row5col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        22,
+        102,
+        351,
+        312
+      ],
+      "foot_bottom_384": 312
+    },
+    {
+      "frame": 33,
+      "source": "row5col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        17,
+        97,
+        356,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 34,
+      "source": "row5col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        17,
+        90,
+        360,
+        312
+      ],
+      "foot_bottom_384": 312
+    },
+    {
+      "frame": 35,
+      "source": "row5col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        13,
+        82,
+        353,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 36,
+      "source": "row6col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        10,
+        70,
+        350,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 37,
+      "source": "row6col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        10,
+        63,
+        361,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 38,
+      "source": "row6col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        7,
+        48,
+        375,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 39,
+      "source": "row6col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        39,
+        372,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 40,
+      "source": "row6col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        28,
+        369,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 41,
+      "source": "row6col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        1,
+        28,
+        378,
+        314
+      ],
+      "foot_bottom_384": 314
+    },
+    {
+      "frame": 42,
+      "source": "row7col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        10,
+        23,
+        377,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 43,
+      "source": "row7col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        6,
+        19,
+        371,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 44,
+      "source": "row7col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        9,
+        25,
+        369,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 45,
+      "source": "row7col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        28,
+        383,
+        312
+      ],
+      "foot_bottom_384": 312
+    },
+    {
+      "frame": 46,
+      "source": "row7col4",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        28,
+        384,
+        313
+      ],
+      "foot_bottom_384": 313
+    },
+    {
+      "frame": 47,
+      "source": "row7col5",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        21,
+        28,
+        383,
+        313
+      ],
+      "foot_bottom_384": 313
+    },
+    {
+      "frame": 48,
+      "source": "row8col0",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        15,
+        24,
+        369,
+        311
+      ],
+      "foot_bottom_384": 311
+    },
+    {
+      "frame": 49,
+      "source": "row8col1",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        61,
+        70,
+        341,
+        299
+      ],
+      "foot_bottom_384": 299
+    },
+    {
+      "frame": 50,
+      "source": "row8col2",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        0,
+        384,
+        384
+      ],
+      "foot_bottom_384": 384
+    },
+    {
+      "frame": 51,
+      "source": "row8col3",
+      "size": [
+        384,
+        384
+      ],
+      "bbox": [
+        0,
+        0,
+        384,
+        384
+      ],
+      "foot_bottom_384": 384
+    },
+    {
+      "source": "row8col4",
+      "skipped": "空帧"
+    },
+    {
+      "source": "row8col5",
+      "skipped": "空帧"
+    }
+  ]
+}

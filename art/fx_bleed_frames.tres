@@ -1,0 +1,126 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/bleed_fx/bleed.png" id="sheet"]
+
+[sub_resource type="AtlasTexture" id="b10"]
+atlas = ExtResource("sheet")
+region = Rect2(0,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b11"]
+atlas = ExtResource("sheet")
+region = Rect2(45,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b12"]
+atlas = ExtResource("sheet")
+region = Rect2(90,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b13"]
+atlas = ExtResource("sheet")
+region = Rect2(135,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b14"]
+atlas = ExtResource("sheet")
+region = Rect2(180,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b20"]
+atlas = ExtResource("sheet")
+region = Rect2(225,0,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b21"]
+atlas = ExtResource("sheet")
+region = Rect2(0,54,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b22"]
+atlas = ExtResource("sheet")
+region = Rect2(45,54,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b23"]
+atlas = ExtResource("sheet")
+region = Rect2(90,54,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b24"]
+atlas = ExtResource("sheet")
+region = Rect2(135,54,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b25"]
+atlas = ExtResource("sheet")
+region = Rect2(180,54,45,54)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="b26"]
+atlas = ExtResource("sheet")
+region = Rect2(225,54,45,54)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [
+	{
+		"duration": 1.0,
+		"texture": SubResource("b10")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b11")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b12")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b13")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b14")
+	}
+],
+"loop": 0,
+"name": &"bleed_1",
+"speed": 15.0
+}, {
+"frames": [
+	{
+		"duration": 1.0,
+		"texture": SubResource("b20")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b21")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b22")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b23")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b24")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b25")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("b26")
+	}
+],
+"loop": 0,
+"name": &"bleed_2",
+"speed": 15.0
+}]

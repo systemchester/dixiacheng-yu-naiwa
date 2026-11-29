@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/drain.png" id="2"]
+
+[node name="Drain" instance=ExtResource("1")]
+dungeon_index = 2
+answering_bell_spots = Dictionary[int,Vector2]({3: Vector2(476,399)})
+supply_spots = Dictionary[int,Vector2]({1: Vector2(408,363)})
+formations = Dictionary[int, PackedVector2Array]({
+0: PackedVector2Array(630,351, 440,414, 711,381, 535,410),
+1: PackedVector2Array(525,383, 661,329, 557,337, 416,405, 600,423, 341,336),
+2: PackedVector2Array(523,395, 660,341, 480,340, 590,418),
+3: PackedVector2Array(430,387, 478,327, 725,383, 573,424, 623,354),
+4: PackedVector2Array(420,409, 531,370, 673,334, 614,415),
+6: PackedVector2Array(579,334, 448,382, 684,365),
+7: PackedVector2Array(630,378)
+})
+diver_slots = Dictionary[int,int]({4: 3, 6: 1})
+pikeman_slots = Dictionary[int,int]({1: 5})
+grate_spots = Dictionary[int,Vector2]({4: Vector2(597,393), 6: Vector2(502,380)})
+sluice_lanes = Dictionary[int, Vector3i]({0: Vector3i(602,407,1), 1: Vector3i(484,336,-1), 4: Vector3i(450,368,1)})
+hook_slots = Dictionary[int, int]({1: 2, 2: 2, 4: 1})
+bramble_spots = Dictionary[int, Vector2]({1: Vector2(629,367), 4: Vector2(496,404)})
+bomber_slots = Dictionary[int, int]({0: 0, 2: 1})
+mender_slots = Dictionary[int, int]({1: 1, 4: 2})
+keg_spots = Dictionary[int, Vector2]({0: Vector2(525,356), 1: Vector2(537,346), 2: Vector2(605,379)})
+steam_vents = true
+vent_positions = Dictionary[int, Vector2]({0: Vector2(417,371), 1: Vector2(585,395), 2: Vector2(440,369), 4: Vector2(554,364)})
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")

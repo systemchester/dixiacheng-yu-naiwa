@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/tavern.png" id="2"]
+[ext_resource type="Script" path="res://world/tavern_shop.gd" id="shop"]
+[ext_resource type="Script" path="res://world/tavern_bounties.gd" id="board"]
+[ext_resource type="AudioStream" path="res://art/sfx/gold_pickup.wav" id="coin"]
+[ext_resource type="Script" path="res://actors/idle_portrait.gd" id="idle"]
+[ext_resource type="SpriteFrames" path="res://art/idles/sosia.tres" id="sosia"]
+
+[node name="MoonlightTavern" instance=ExtResource("1")]
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="BehindCounter" type="Control" parent="Actors"]
+clip_contents = true
+offset_left = 360.0
+offset_top = 125.0
+offset_right = 488.0
+offset_bottom = 207.0
+mouse_filter = 2
+
+[node name="Sosia" type="AnimatedSprite2D" parent="Actors/BehindCounter"]
+texture_filter = 1
+position = Vector2(64, 141)
+sprite_frames = ExtResource("sosia")
+script = ExtResource("idle")
+display_height = 128.0
+
+[node name="TavernShop" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("shop")
+
+[node name="Purchase" type="AudioStreamPlayer" parent="Interface/TavernShop"]
+stream = ExtResource("coin")
+volume_db = -9.0
+
+[node name="Bounties" type="Control" parent="Interface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("board")

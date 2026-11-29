@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://arena/dummy.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/dummy.png" id="2"]
+
+[node name="Dummy" type="Node2D" groups=["fighter_targets"]]
+script = ExtResource("1")
+metadata/hit_height = 138.0
+
+[node name="Shadow" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-41,-2,-28,-7,-9,-9,18,-8,37,-4,45,0,30,5,9,7,-17,6,-36,3)
+color = Color(0.09,0.09,0.13,0.5)
+
+[node name="Body" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(1.65,1.65)
+offset = Vector2(0,-38)
+texture = ExtResource("2")
+

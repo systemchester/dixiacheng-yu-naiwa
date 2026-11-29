@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""崩山裂地斩 武器特效层资源生成：fx_crush_blade.png + fx_crush_blade_frames.tres
+
+对齐方案 v2（用户 2026-11-22 拍板）：**方向全部不动、不镜像，只修坐标**。
+fx 源帧画布 437x200 与本体原始画布（448x384，模板匹配已证：跳/=F95/96/97、
+_4__frames/=F66/F69）出自同一剪辑，特效内容保持原画布位置原样进图集，
+不再做缺口锚点归一。每帧放进展192x2�0 tile 的固定位置 (38,60)（画布居中）。
+
+运行时挂点（player.gd CRUSH_FX_PHASE_POS，脚点局部坐标、x 沿 facing 镜像）：
+  P = 本体剑身橙像素质心(游戏局部) - fx内容质心(画布内) + (218,100)
+  推导：fx画布点 p 映射到游戏 P + p - (218,100)（tile 内画布居中 ⇒ 画布中心
+  偏 tile 中心 (218,100)）；令 fx 内容质心落在剑身质心上即得。
+  实测代表帧：charge=地面f7  up=F95/96/97  fall=F66  land=落地f3
+    charge=(89,-170) up0=(81,-178) up1=(80,-166) up2=(84,-155) fall=(114,-166) land=(0,-143)
+
+段划分与本体帧对应（18fps，gif 已按用户决定压到 18fps）：
+  charge=地面.gif 8帧(=fine-edited 0-7 聚血) → F151×7
+  up0/up1/up2=fine-edited 008/009/010（暗红斜刀光）→ F95/F96/F97（升空维持F97）
+  fall=fine-edited 011（横刀光）→ F66
+  land=落地 (1).gif 7帧(=fine-edited 13-19 血爆) → F69×7
+术语（用户 2026-11-22 定名）：白底特效「正向叠」= 正片叠底 Multiply（实现：
+抠白转透明+Normal）；黑底特效「反向叠」= 滤色 Screen / 线性减淡 Add。
+"""
+from PIL import Image, ImageSequence
+import os, sys
+
+from pathlib import Path
+
+ART_LIBRARY = Path(os.environ.get("NAIWA_ART_SOURCE") or (Path(__file__).resolve().parents[2] / "素材"))
+SRC = str(ART_LIBRARY / "视频素材/奶蛙/jineng/崩山裂地斩")
+OUT_PNG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art", "fx_crush_blade.png")
+OUT_TRES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art", "fx_crush_blade_frames.tres")
+CW, CH = 512, 320        # tile 尺寸
+CANVAS_W, CANVAS_H = 437, 200
+TILE_OFF = (38, 60)      # fx 画布在 tile 内的位置（画布居中：(512-437)//2, (320-200)//2）
+FPS = 18.0
+
+SEGMENTS = [
+    ("charge", "地面.gif"),
+    ("up0",    "fine-edited_frames/frame_008.png"),
+    ("up1",    "fine-edited_frames/frame_009.png"),
+    ("up2",    "fine-edited_frames/frame_010.png"),
+    ("fall",   "fine-edited_frames/frame_011.png"),
+    ("land",   "落地 (1).gif"),
+]
+
+
+def load_frames(path):
+    full = os.path.join(SRC, path)
+    if path.lower().endswith(".gif"):
+        return [fr.copy().convert("RGBA") for fr in ImageSequence.Iterator(Image.open(full))]
+    return [Image.open(full).convert("RGBA")]
+
+
+def main():
+    ok = fail = 0
+    def chk(label, cond):
+        nonlocal ok, fail
+        ok += bool(cond); fail += not cond
+        print(("PASS " if cond else "FAIL ") + label)
+
+    tiles = []
+    for seg, path in SEGMENTS:
+        frames = load_frames(path)
+        chk(f"{seg} 来自 {path}", len(frames) > 0)
+        for i, im in enumerate(frames):
+            chk(f"{seg}#{i} 画布 437x200", im.size == (CANVAS_W, CANVAS_H))
+            tile = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
+            tile.alpha_composite(im, TILE_OFF)   # 原画布位置原样进 tile，无归一/无镜像
+            a = np_tile_bbox(tile)
+            chk(f"{seg}#{i} 内容在画布内 {a}", a is not None)
+            tiles.append(tile)
+
+    sheet = Image.new("RGBA", (CW * len(tiles), CH), (0, 0, 0, 0))
+    for i, t in enumerate(tiles):
+        sheet.alpha_composite(t, (i * CW, 0))
+    sheet.save(OUT_PNG)
+    chk(f"拼图尺寸={sheet.size} (期望 {(CW*len(tiles), CH)})", sheet.size == (CW * len(tiles), CH))
+
+    # SpriteFrames tres（动画段顺序同拼图）
+    lines = ['[gd_resource type="SpriteFrames" format=3]', '',
+             '[ext_resource type="Texture2D" path="res://art/fx_crush_blade.png" id="1"]', '']
+    for idx in range(len(tiles)):
+        lines += [f'[sub_resource type="AtlasTexture" id="T{idx}"]',
+                  'atlas = ExtResource("1")',
+                  f'region = Rect2({idx * CW}, 0, {CW}, {CH})',
+                  'filter_clip = true', '']
+    lines += ['[resource]', 'animations = [']
+    anim_strs = []
+    k = 0
+    for seg, path in SEGMENTS:
+        n = len(load_frames(path))
+        frame_lines = ",\n".join(
+            '{\n"duration": 1.0,\n"texture": SubResource("T%d")\n}' % i for i in range(k, k + n))
+        k += n
+        loop = "1" if seg == "charge" else "0"
+        anim_strs.append('{\n"frames": [%s],\n"loop": %s,\n"name": &"%s",\n"speed": %s\n}'
+                         % (frame_lines, loop, seg, FPS))
+    lines.append(',\n'.join(anim_strs))
+    lines.append(']')
+    with open(OUT_TRES, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    chk("tres 写出", os.path.exists(OUT_TRES))
+
+    print(f"TOTAL pass={ok} fail={fail}")
+    return 0 if fail == 0 else 1
+
+
+def np_tile_bbox(tile):
+    import numpy as np
+    a = np.asarray(tile)[:, :, 3] > 10
+    ys, xs = np.nonzero(a)
+    if len(xs) == 0:
+        return None
+    return (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

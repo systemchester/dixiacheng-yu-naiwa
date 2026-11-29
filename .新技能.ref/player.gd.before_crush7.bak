@@ -1,0 +1,699 @@
+extends CharacterBody2D
+
+signal action_changed(action: StringName)
+signal defended
+signal armored  # 霸体生效：技能期间被打但不中断
+
+const Combat = preload("res://actors/combat.gd")
+const Knife = preload("res://actors/knife.gd")
+const FlashFx = preload("res://effects/flash_fx.gd")
+const EruptionFx = preload("res://effects/eruption_fx.gd")
+const BerserkFx = preload("res://effects/berserk_fx.gd")
+const CrossSlashFx = preload("res://effects/cross_slash_fx.gd")
+const SlamLandFx = preload("res://effects/slam_land_fx.gd")
+const BloodFuryFx = preload("res://effects/blood_fury_fx.gd")
+const FuryTintShader = preload("res://effects/blood_fury_tint.gdshader")
+# 血之狂暴视觉常量：红染强度（0~1）。飘血 y 偏移不写死——各动作帧高不一，
+# 改为在 _update_art 里按当前帧的脚底线（帧高一半）动态对齐。
+const FURY_TINT_STRENGTH := 0.55
+const SoulGraspFx = preload("res://effects/soul_grasp_fx.gd")
+const SoulHandFx = preload("res://effects/soul_hand_fx.gd")
+# 噬魂封魔斩（soul_grasp）蓄力型：吸取最长 3 秒，松键或超时进入斩击段。
+const SOUL_GRASP_ABSORB_MAX := 3.0    # 最大吸取时长（秒）
+const SOUL_GRASP_PULL_RANGE := 300.0  # 吸取范围（≈最右侧最大弧线的远端）
+const SOUL_GRASP_HOLD_GAP := 24.0     # 吸住后目标与角色的身位间隔（px）
+const SOUL_GRASP_PULL_INTERVAL := 0.1 # 拉动判定间隔（秒）
+const SOUL_GRASP_HAND_OFFSET := Vector2(54.0, -99.0)   # F172 拳头实测帧内 (100,24)；帧 region 108×136 带 margin(178,223,340,248)→虚拟画布 448×384；Sprite.offset=(0,-154)。拳头局部 = offset + (178+100−224, 223+24−192) = (54,−99)。旧值(46,-44)漏算 offset−154 与 margin，偏低 154px
+# 噬魂之手（soul_hand）蓄力型：前 3 帧播出拉人后定格吸取，最长 1 秒，松键或超时进入喷出段。
+const SOUL_HAND_ABSORB_MAX := 1.0    # 最大吸取时长（秒）
+const SOUL_HAND_HOLD_GAP := 54.0     # 吸住后目标与玩家的间距 = 拳头 x（「固定吸到手的位置」，与目标站位无关）
+const SOUL_HAND_SPIT_FRAME := 3      # 喷出段起点帧（击飞结算 + 星芒/喷流特效）
+const OutlineShader = preload("res://effects/silhouette.gdshader")
+# 霸体金色描边：8 个纯金剪影副本按十字+斜向偏移叠在角色身后，拼出 3px 描边圈。
+# 不用 shader 采样邻域像素（AtlasTexture 下会串到图集相邻帧），副本偏移法最稳。
+const OUTLINE_COLOR := Color(0.949, 0.722, 0.271, 1.0)  # 项目金 #F2B845
+const OUTLINE_OFFSETS: Array[Vector2] = [
+    Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3),
+    Vector2(3, 3), Vector2(-3, 3), Vector2(3, -3), Vector2(-3, -3),
+]
+# 攻击动作 → skills.png 里的刀光图标编号（共 6 个，0~5）。
+const SLASH_ICON := {
+    &"cut_1": 0, &"cut_2": 1, &"cut_3": 2, &"cut_4": 3,
+    &"quick_pair": 1, &"dual": 4, &"rise": 5, &"charge": 2,
+    &"thrust": 3, &"overhead": 0, &"scoop": 4, &"air_cut": 5,
+    &"slash_1": 0, &"slash_2": 1, &"slash_3": 3,
+    &"dual_1": 4, &"dual_2": 4, &"dual_3": 4, &"dual_4": 4,
+    &"dual_short": 4, &"blood_sword": 2, &"cross": 0, &"soul_hand": 4,
+    &"soul_grasp": 4, &"eruption": 2, &"slam": 5, &"earth_crush": 5,
+}
+const GROUND := [&"idle", &"run", &"guard", &"crouch"]
+# 普攻连段序列：按一次 X 推进一段。
+# 无 buff / 只暴走 → 单刀三段（播完回 idle）
+# 血之狂暴        → 双刀四段（播完循环回第一段）
+# 血狂 + 暴走      → 双刀前两段（循环）
+const CUTS := [&"slash_1", &"slash_2", &"slash_3"]
+const DUAL_CUTS := [&"dual_1", &"dual_2", &"dual_3", &"dual_4"]
+const DUAL_CUTS_SHORT := [&"dual_1", &"dual_2"]
+const FRENZY_FPS_SCALE := 1.6  # 只开暴走时单刀攻速倍率
+const SLASH3_LAUNCH := 0.6     # 无buff普攻第三段：小浮空强度（1.0=上挑整挑）
+const GUARD_HIT_FRAME := 1     # 格挡成功闪帧：guard 动画第2帧（F152）
+const GUARD_FLASH_TIME := 0.15 # 格挡成功闪帧持续时长（约2帧@15fps），过后回第1帧
+# 新技能：eruption/cross/slam/soul_hand/soul_grasp/earth_crush 为普通触发；
+# blood_sword(血剑) 已隐藏下架——未找到特效、无键位绑定；动画/数据/命中逻辑保留，找到特效后可随时恢复。
+# charge/thrust 按键已被覆盖（动画保留），仅在代码里以动作名调用时可用。
+# frenzy(暴走) 是 buff 开关，与 focus 同样走独立分支，不进 SKILLS。
+const SKILLS := [&"rise", &"overhead", &"scoop", &"throw",
+    &"eruption", &"cross", &"slam", &"soul_hand", &"soul_grasp", &"earth_crush"]
+const BUFF_DURATION := 999.0       # 血之狂暴持续（常驻）
+const FRENZY_DURATION := 20.0      # 暴走持续 20 秒
+const LONG_PRESS := 0.3          # 崩山击长按阈值
+const BODY_WIDTH := 64.0         # 1 身位像素
+const BLOOD_DASH := BODY_WIDTH * 2.0  # 血剑前冲 2 身位 = 128px
+const ERUPTION_TICKS := 8             # 怒气爆发：连续 8 段伤害
+const ERUPTION_TICK_GAP := 0.055      # 每段间隔≈1帧(18fps)，8 段约 0.39s
+const ERUPTION_TICK_DAMAGE := 3       # 每段 3 点，合计 24
+# Each entry is [active zero-based frame, forward reach in pixels, base damage].
+const HITS := {
+    &"cut_1": [[1, 144, 10]], &"cut_2": [[2, 148, 12]],
+    &"cut_3": [[1, 126, 14]], &"cut_4": [[1, 166, 20]],
+    &"slash_1": [[2, 140, 12]], &"slash_2": [[2, 146, 14]], &"slash_3": [[3, 158, 20]],
+    &"dual_1": [[3, 146, 10]], &"dual_2": [[2, 151, 11]],
+    &"dual_3": [[2, 142, 12]], &"dual_4": [[2, 169, 19]],
+    &"dual_short": [[3, 146, 10], [10, 151, 12]],
+    &"quick_pair": [[2, 115, 12], [8, 120, 15]],
+    &"rise": [[4, 134, 21]], &"charge": [[2, 122, 23]],
+    &"thrust": [[4, 203, 19]], &"overhead": [[3, 145, 22]],
+    &"scoop": [[6, 169, 24]], &"air_cut": [[1, 90, 20]],
+    &"dual": [[3, 146, 10], [8, 151, 11], [15, 142, 12], [21, 169, 19]],
+    # 新技能命中帧：[帧, 前伸, 伤害]
+    &"blood_sword": [[11, 150, 26], [12, 150, 26], [13, 150, 26]],
+    &"cross": [[2, 140, 14], [8, 132, 16], [13, 150, 22]],
+    &"soul_hand": [[2, 130, 18]],
+    &"soul_grasp": [[11, 300, 26]],  # 斩击距离对齐吸取范围（最右侧弧线远端）
+}
+
+@export var walk_speed := 205.0
+@export var sprint_speed := 348.0
+@export var depth_ratio := 0.58
+@export var jump_speed := 488.0
+@export var gravity := 1310.0
+@export var limit_movement := false
+@export var floor_bounds := Rect2(44, 308, 872, 135)
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var shadow: Polygon2D = $Shadow
+@onready var aura: Node2D = $Aura
+
+var action: StringName = &"idle"
+var facing := 1
+var elevation := 0.0
+var lift_speed := 0.0
+var buff_left := 0.0
+var frenzy_left := 0.0
+var elapsed := 0.0
+var last_frame := -1
+var pending: StringName = &""
+var buffer_left := 0.0
+var chain_queued := false
+var air_attack_used := false
+var recoil := 0.0
+var action_held_time := 0.0     # 崩山击：按键按住时长，判定短按/长按
+var slam_launched := false      # 崩山击：是否已起跳
+var slam_land_hold := 0.0       # 崩山击：落地后保持 F69 的剩余时间
+var dash_left := 0.0            # 血剑：剩余前冲距离
+var absorb_target: Node2D = null  # 噬魂系：当前被吸取的目标
+var blood_sword_hit_done := false  # 血剑：冲锋段命中一次后不再重复结算
+var eruption_tick_left: int = 0    # 怒气爆发：剩余段数
+var eruption_tick_clock: float = 0.0
+var eruption_tick_origin: Vector2 = Vector2.ZERO  # 释放瞬间脚下，多段不随人飘
+var guard_flash := 0.0        # 格挡成功闪帧剩余时间：>0 时格挡定格第2帧
+var _outline_copies: Array[AnimatedSprite2D] = []  # 金色描边剪影副本（霸体时显示）
+var _fury_fx: AnimatedSprite2D = null   # 血之狂暴身上循环飘血（Sprite 子节点）
+var _tint_mat: ShaderMaterial = null    # 血之狂暴红染材质（挂主 Sprite）
+var soul_grasp_absorb_left := 0.0   # 噬魂封魔斩：剩余吸取时间（>0 = 吸取中）
+var soul_grasp_pull_clock := 0.0    # 噬魂封魔斩：拉动判定倒计时
+var soul_grasp_fx: SoulGraspFx = null   # 噬魂封魔斩视觉容器
+var soul_hand_absorb_left := 0.0  # 噬魂之手：剩余吸取时间（>0 = 吸取中）
+var soul_hand_fx: SoulHandFx = null     # 噬魂之手视觉容器
+
+func _ready() -> void:
+    sprite.pause()
+    _build_outline()
+    _build_fury_visuals()
+    _render_pose(0)
+
+## 血之狂暴视觉：偏红 shader 挂主 Sprite + 飘血循环挂 Sprite 身上。
+## 旧程序化金色光环（$Aura）就此退役隐藏。
+func _build_fury_visuals() -> void:
+    _tint_mat = ShaderMaterial.new()
+    _tint_mat.shader = FuryTintShader
+    _tint_mat.set_shader_parameter("strength", 0.0)
+    sprite.material = _tint_mat
+    _fury_fx = BloodFuryFx.new()
+    sprite.add_child(_fury_fx)
+    _fury_fx.visible = false
+    aura.visible = false
+
+## 构建金色描边层：与 Sprite 同帧同步的纯色剪影副本。
+## 层级用树序控制（move_child 到最前），画在 Shadow/Sprite 之前、背景之后——
+## 不能用 z_index=-1：那会压到主场景背景 Hall（z=0）底下，描边整体不可见。
+func _build_outline() -> void:
+    var mat := ShaderMaterial.new()
+    mat.shader = OutlineShader
+    mat.set_shader_parameter("tint", OUTLINE_COLOR)
+    for offset in OUTLINE_OFFSETS:
+        var copy := AnimatedSprite2D.new()
+        copy.sprite_frames = sprite.sprite_frames
+        copy.material = mat
+        copy.offset = sprite.offset
+        copy.position = sprite.position + offset
+        copy.animation = sprite.animation
+        copy.frame = 0
+        copy.visible = false
+        copy.pause()
+        add_child(copy)
+        move_child(copy, 0)
+        _outline_copies.append(copy)
+
+## 把描边副本同步到当前帧姿态（帧/朝向/离地高度），只在霸体动作期间显示。
+func _sync_outline() -> void:
+    if _outline_copies.is_empty():
+        return
+    var show_outline := _has_armor()
+    for i in range(_outline_copies.size()):
+        var copy := _outline_copies[i]
+        copy.visible = show_outline
+        copy.position = sprite.position + OUTLINE_OFFSETS[i]
+        copy.flip_h = sprite.flip_h
+        copy.animation = sprite.animation
+        copy.frame = sprite.frame
+
+## 霸体判定：技能动作期间不被打断（X 普攻连段、focus/frenzy 不在 SKILLS，不享受霸体）。
+func _has_armor() -> bool:
+    return action in SKILLS
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.echo:
+        return
+    var request: StringName = &""
+    if event.is_action_pressed("attack"):
+        if action in _combo():
+            chain_queued = true
+            return
+        request = &"attack"
+    elif event.is_action_pressed("leap"):
+        request = &"jump"
+    elif event.is_action_pressed("focus"):
+        # Q 是蓄势强化开关：蓄势中或已激活时再按则取消，否则播蓄势动画开场。
+        if buff_left > 0.0 or action == &"focus":
+            buff_left = 0.0
+            if action == &"focus":
+                _start(&"idle")  # 中断蓄势，防止后续帧再次开启 buff
+        else:
+            request = &"focus"
+    elif event.is_action_pressed("frenzy"):
+        # W 是暴走开关：与蓄势各自独立计时。暴走期间普攻走双刀（阶段3做分段限制）。
+        if frenzy_left > 0.0 or action == &"frenzy":
+            frenzy_left = 0.0
+            if action == &"frenzy":
+                _start(&"idle")
+        else:
+            request = &"frenzy"
+    else:
+        for skill in SKILLS:
+            if event.is_action_pressed(skill):
+                request = skill
+                break
+    if request != &"":
+        pending = request
+        buffer_left = 0.23
+
+func _physics_process(delta: float) -> void:
+    var axis := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+    var sprint := Input.is_action_pressed("sprint")
+    if action in GROUND and axis.x != 0.0:
+        facing = 1 if axis.x > 0.0 else -1
+    if pending != &"":
+        _try_request(sprint)
+        buffer_left -= delta
+        if buffer_left <= 0.0:
+            pending = &""
+    elapsed += delta
+    buff_left = maxf(0.0, buff_left - delta)
+    frenzy_left = maxf(0.0, frenzy_left - delta)
+    guard_flash = maxf(0.0, guard_flash - delta)
+    if eruption_tick_left > 0:
+        eruption_tick_clock -= delta
+        if eruption_tick_clock <= 0.0:
+            _eruption_tick()
+    velocity = Vector2.ZERO
+    if action in GROUND:
+        _ground_motion(axis, sprint)
+    elif action == &"jump" or action == &"air_cut":
+        _air_motion(axis, sprint, delta)
+    elif action in [&"slam", &"earth_crush"]:
+        _slam_motion(axis, delta)
+    elif action == &"soul_grasp":
+        _soul_grasp_motion(delta)
+    elif action == &"soul_hand":
+        _soul_hand_motion(delta)
+    else:
+        _action_motion(delta)
+    move_and_slide()
+    if limit_movement:
+        position = position.clamp(floor_bounds.position, floor_bounds.end)
+    _update_art()
+
+func _try_request(sprint: bool) -> void:
+    if action == &"jump" and pending == &"attack" and not air_attack_used:
+        air_attack_used = true
+        _start(&"air_cut")
+    elif action not in GROUND:
+        return
+    elif pending == &"jump":
+        lift_speed = jump_speed
+        elevation = 0.01
+        air_attack_used = false
+        _start(&"jump")
+    elif pending == &"attack":
+        # 按一次 X 只推进一段；段序列由当前 buff 决定（见 _combo）。
+        _start(_combo()[0])
+    else:
+        _start(pending)
+    pending = &""
+
+func _ground_motion(axis: Vector2, sprint: bool) -> void:
+    if Input.is_action_pressed("block"):
+        _start(&"guard")
+    elif Input.is_action_pressed("duck"):
+        _start(&"crouch")
+    elif axis != Vector2.ZERO:
+        _start(&"run")
+        velocity = axis * Vector2(1.0, depth_ratio) * (sprint_speed if sprint else walk_speed)
+    else:
+        _start(&"idle")
+    var fps := sprite.sprite_frames.get_animation_speed(action)
+    if action == &"run" and not sprint:
+        fps *= 0.76
+    var count := sprite.sprite_frames.get_frame_count(action)
+    var index := int(elapsed * fps)
+    var pose := index % count if action in [&"idle", &"run"] else mini(index, count - 1)
+    if action == &"guard":
+        # 按住格挡定格第1帧；成功格挡后闪一次第2帧再回第1帧
+        pose = GUARD_HIT_FRAME if guard_flash > 0.0 else 0
+    _render_pose(pose)
+
+func _air_motion(axis: Vector2, sprint: bool, delta: float) -> void:
+    velocity = axis * Vector2(1.0, depth_ratio) * (sprint_speed if sprint else walk_speed) * 0.78
+    if axis.x != 0.0 and action == &"jump":
+        facing = 1 if axis.x > 0.0 else -1
+    lift_speed -= gravity * delta
+    elevation += lift_speed * delta
+    if elevation <= 0.0 and lift_speed < 0.0:
+        elevation = 0.0
+        lift_speed = 0.0
+        _start(&"idle")
+        return
+    if action == &"air_cut":
+        var index := mini(2, int(elapsed * 16.0))
+        _advance(index)
+        if index >= 1 and lift_speed < 0.0:
+            lift_speed -= 380.0 * delta
+    else:
+        var phase := clampf((jump_speed - lift_speed) / (2.0 * jump_speed), 0.0, 0.999)
+        _render_pose(int(phase * sprite.sprite_frames.get_frame_count(&"jump")))
+
+## 崩山击 / 崩山裂地斩：起跳 F94-97 → 空中定格 F66 直到落地 → 落地砸击 F69 保持 3 帧。
+## 长按 S/R 超过 LONG_PRESS 则水平前冲距离 ×1.5；earth_crush 起手多 3 帧准备。
+func _slam_motion(_axis: Vector2, delta: float) -> void:
+    # 崩山击起跳后锁定方向：_axis 不参与朝向，facing 保持起跳瞬间的值，空中不接受转向。
+    var count := sprite.sprite_frames.get_frame_count(action)
+    var fps := sprite.sprite_frames.get_animation_speed(action)
+    var prep_frames := 3 if action == &"earth_crush" else 0
+    var is_prep := elapsed < prep_frames / fps
+    if is_prep:
+        # 准备阶段：站定，播 F151 准备帧
+        _render_pose(mini(int(elapsed * fps), prep_frames - 1))
+    else:
+        if not slam_launched:
+            slam_launched = true
+            lift_speed = jump_speed
+            elevation = 0.01
+            air_attack_used = false
+        # 起跳后前 LONG_PRESS 内仍按住则记为长按，前冲距离放大
+        if elapsed < prep_frames / fps + LONG_PRESS:
+            if Input.is_action_pressed(&"slam") or Input.is_action_pressed(&"earth_crush"):
+                action_held_time += delta
+        lift_speed -= gravity * delta
+        elevation += lift_speed * delta
+        # 方向在起跳瞬间锁定（facing 由地面阶段决定），空中不再随 axis 改写。
+        velocity.x = facing * (walk_speed * (1.5 if action_held_time >= LONG_PRESS else 1.0))
+        var landed := elevation <= 0.0 and lift_speed < 0.0
+        if landed:
+            elevation = 0.0
+            lift_speed = 0.0
+        # 落地砸击只在真正落地那一帧触发（修复：此前误挂在起跳后首帧，导致空中提前出 F69 与命中）
+        if landed and slam_land_hold == 0.0:
+            # 落地砸击：单次范围命中 + 击飞
+            $Swing.play()
+            _spawn_slash()
+            # 崩山击落地气浪：翼上角下拼合成完整形状，锚点=刀中段（偏移常量在 slam_land_fx.gd）
+            SlamLandFx.spawn(get_tree().current_scene, global_position, facing)
+            Combat.strike(get_tree(), global_position, facing, 150.0, 0.0, _damage(28), 1.0)
+            slam_land_hold = 3.0 / fps
+        if slam_land_hold > 0.0:
+            slam_land_hold = maxf(0.0, slam_land_hold - delta)
+            _render_pose(count - 1)  # 落地保持末帧 F69
+            if slam_land_hold == 0.0:
+                _start(&"idle")
+        else:
+            var air_t := elapsed - prep_frames / fps
+            # 空中钳位在 F66（倒数第2帧）直到落地；F69 只在落地保持段出
+            var idx := prep_frames + mini(int(air_t * fps), count - 2 - prep_frames)
+            _render_pose(mini(idx, count - 1))
+
+func _action_motion(delta: float) -> void:
+    var count := sprite.sprite_frames.get_frame_count(action)
+    var fps := sprite.sprite_frames.get_animation_speed(action)
+    # 只开暴走（无血之狂暴）时，单刀三段加速；双刀段不受影响
+    if frenzy_left > 0.0 and buff_left <= 0.0 and action in CUTS:
+        fps *= FRENZY_FPS_SCALE
+    var index := mini(int(elapsed * fps), count - 1)
+    _advance(index)
+    if action == &"blood_sword" and index >= 5:
+        # 血剑：前5帧站定蓄力，第6帧起冲锋；2身位128px分摊在后9帧
+        velocity.x = facing * (BLOOD_DASH / (9.0 / fps))
+    elif action == &"charge" and index <= 2:
+        velocity.x = facing * 410.0
+    elif action == &"quick_pair" and index in [2, 3, 8]:
+        velocity.x = facing * 110.0
+    elif action in CUTS and index <= 1:
+        velocity.x = facing * 42.0
+    elif action in [&"hurt", &"down"]:
+        velocity.x = recoil
+        recoil = move_toward(recoil, 0.0, 640.0 * delta)
+    var hold := 0.37 if action == &"down" else 0.0
+    if elapsed >= count / fps + hold:
+        var combo := _combo()
+        var part := combo.find(action)
+        if part >= 0:
+            # 按一次 X 推进一段；双刀段到末尾循环回第一段，单刀三段播完回 idle
+            var looping := action in DUAL_CUTS
+            if chain_queued:
+                if part + 1 < combo.size():
+                    _start(combo[part + 1])
+                elif looping:
+                    _start(combo[0])
+                else:
+                    _start(&"idle")
+            else:
+                _start(&"idle")
+        else:
+            _start(&"idle")
+
+## 噬魂封魔斩：前 6 帧（F170→F172）播放并定格为吸取姿势，可长按最长 3 秒；
+## 期间每 0.1s 把最右侧弧线范围内的目标向身边拉动；松开技能键或超时 → 斩击段。
+## 斩击段为后 6 帧（F82→F87），原第 11 帧命中（138px/26 伤害）不变。
+func _soul_grasp_motion(delta: float) -> void:
+    var count := sprite.sprite_frames.get_frame_count(action)
+    var fps := sprite.sprite_frames.get_animation_speed(action)
+    if soul_grasp_absorb_left > 0.0:
+        # 吸取段：正常播完前 6 帧后定格在 F172（帧 5）
+        var index := mini(int(elapsed * fps), 5)
+        _advance(index)
+        if index >= 5:
+            soul_grasp_absorb_left -= delta
+            soul_grasp_pull_clock -= delta
+            if soul_grasp_pull_clock <= 0.0:
+                soul_grasp_pull_clock = SOUL_GRASP_PULL_INTERVAL
+                _soul_grasp_pull()
+            if soul_grasp_absorb_left <= 0.0 or not Input.is_action_pressed(&"soul_grasp"):
+                soul_grasp_absorb_left = 0.0
+                elapsed = 6.0 / fps
+                last_frame = 5  # 斩击段从帧 6 推进，不重复结算吸取段
+                _advance(6)
+    else:
+        # 斩击段：从帧 6 起正常推进，播完回 idle
+        var index := mini(int(elapsed * fps), count - 1)
+        _advance(index)
+        if elapsed >= count / fps:
+            _start(&"idle")
+
+## 噬魂封魔斩吸取：把最右侧弧线范围内的目标吸到身前 SOUL_GRASP_HOLD_GAP 处按住。
+## 注意 dummy 类目标判定根点不动、美术体被拉动，故命中结算仍以根点距离为准。
+func _soul_grasp_pull() -> void:
+    for target in get_tree().get_nodes_in_group("fighter_targets"):
+        if not target is Node2D or not target.has_method("pull_toward"):
+            continue
+        var offset: Vector2 = (target as Node2D).global_position - global_position
+        var ahead := offset.x * facing
+        if ahead < 0.0 or ahead > SOUL_GRASP_PULL_RANGE or absf(offset.y) > 60.0:
+            continue
+        var shift: float = maxf(ahead - SOUL_GRASP_HOLD_GAP, 0.0)
+        target.pull_toward(-facing * shift)
+
+## 斩击/被打断时放开被吸住的目标（美术体自行滑回原位）。
+func _release_soul_grasp_pull() -> void:
+    for target in get_tree().get_nodes_in_group("fighter_targets"):
+        if target.has_method("release_pull"):
+            target.release_pull()
+
+## 噬魂之手吸住：把目标美术体固定按在拳头前方（间距 = SOUL_HAND_HOLD_GAP，绝对定位）。
+## pull_toward 是相对目标原位的偏移，须按当前根点距离换算；dummy 侧 pull_active 每帧平滑趋近。
+## 每帧调用：目标被外力推移或玩家走动时都保持贴在手上。
+func _soul_hand_hold() -> void:
+    if absorb_target == null or not is_instance_valid(absorb_target) or not absorb_target.has_method("pull_toward"):
+        return
+    var offset: Vector2 = (absorb_target as Node2D).global_position - global_position
+    var ahead := offset.x * facing
+    var shift: float = maxf(ahead - SOUL_HAND_HOLD_GAP, 0.0)
+    absorb_target.pull_toward(-facing * shift)
+
+## 噬魂之手：前 3 帧（F170→F172）播放，第 3 帧命中拉人并定格为吸取姿势，可长按最长 1 秒；
+## 期间每帧把吸住的目标按在拳头处；松开技能键或超时 → 喷出段（帧 3 起）：目标击飞 + 星芒/喷流特效，播完回 idle。
+func _soul_hand_motion(delta: float) -> void:
+    var count := sprite.sprite_frames.get_frame_count(action)
+    var fps := sprite.sprite_frames.get_animation_speed(action)
+    if soul_hand_absorb_left > 0.0:
+        # 吸取段：正常播完前 3 帧后定格在 F172（帧 2）
+        var index := mini(int(elapsed * fps), 2)
+        _advance(index)
+        if index >= 2:
+            soul_hand_absorb_left -= delta
+            _soul_hand_hold()
+            if soul_hand_absorb_left <= 0.0 or not Input.is_action_pressed(&"soul_hand"):
+                soul_hand_absorb_left = 0.0
+                elapsed = float(SOUL_HAND_SPIT_FRAME) / fps
+                last_frame = SOUL_HAND_SPIT_FRAME - 1  # 喷出段从帧 3 推进，不重复结算吸取段
+                _advance(SOUL_HAND_SPIT_FRAME)
+    else:
+        # 喷出段：从帧 3 起正常推进，播完回 idle
+        var index := mini(int(elapsed * fps), count - 1)
+        _advance(index)
+        if elapsed >= count / fps:
+            _start(&"idle")
+
+func _advance(index: int) -> void:
+    # 挑空强度：上挑=整挑；无buff普攻第三段=小浮空；其余动作不挑空
+    var launch: float = 0.0
+    if action == &"rise":
+        launch = 1.0
+    elif action == &"slash_3":
+        launch = SLASH3_LAUNCH
+    for i in range(last_frame + 1, index + 1):
+        for hit in HITS.get(action, []):
+            if hit[0] == i:
+                # 血剑：冲锋三帧只结算一次命中，命中后不再重复打击同一目标
+                if action == &"blood_sword" and blood_sword_hit_done:
+                    continue
+                $Swing.play()
+                _spawn_slash()
+                var landed := Combat.strike(get_tree(), global_position, facing, hit[1], elevation, _damage(hit[2]), launch)
+                if action == &"blood_sword" and landed > 0:
+                    blood_sword_hit_done = true
+        if action == &"soul_hand" and i == 0:
+            # 吸取开始：起视觉容器（红色粒子叠手部循环），重置蓄力计时
+            soul_hand_absorb_left = SOUL_HAND_ABSORB_MAX
+            soul_hand_fx = SoulHandFx.spawn(sprite, SOUL_GRASP_HAND_OFFSET, facing, self)
+        elif action == &"soul_hand" and i == 2:
+            # 吸取命中：把身前目标固定吸到拳头处按住（绝对定位，与站位距离无关）
+            var target := _front_target()
+            if target != null and target.has_method("pull_toward"):
+                absorb_target = target
+                _soul_hand_hold()
+        elif action == &"soul_hand" and i == SOUL_HAND_SPIT_FRAME:
+            # 喷出：目标横向击飞 + 挑飞；粒子退场，星芒闪现后喷流三叠在手前方播放
+            if absorb_target != null and is_instance_valid(absorb_target) and absorb_target.has_method("spit_out"):
+                absorb_target.spit_out(facing)
+            absorb_target = null
+            if soul_hand_fx != null:
+                soul_hand_fx.play_spit()
+                soul_hand_fx = null
+        elif action == &"eruption" and i == 6:
+            # 怒气爆发：特效从脚下炸开，随后连续 8 段范围命中（总伤害 24，每段 3）
+            EruptionFx.spawn(get_tree().current_scene, global_position)
+            eruption_tick_origin = global_position
+            eruption_tick_left = ERUPTION_TICKS
+            _eruption_tick()
+        elif action == &"cross" and i == 0:
+            # 官方十字斩第一/二段：横斩痕 gif 10 帧 1:1 盖住前 10 帧（F42-47 + F61-64）
+            CrossSlashFx.spawn_slash(get_tree().current_scene,
+                    global_position + Vector2(facing * 78.0, -104.0 - elevation), facing)
+        elif action == &"cross" and i == 10:
+            # 官方十字斩终结段：十字+弧月同位重叠，各 0.333s 恰好铺满最后 6 帧（F135-140）
+            CrossSlashFx.spawn_finish(get_tree().current_scene,
+                    global_position + Vector2(facing * 78.0, -104.0 - elevation), facing)
+        elif action == &"focus" and i == 7:
+            buff_left = BUFF_DURATION
+        elif action == &"frenzy" and i == 6:
+            frenzy_left = FRENZY_DURATION
+            # 暴走红环：脚下炸开一圈（DNF effect306/b-01，6帧 10fps 播完自毁），
+            # 并伴随一次屏幕抖动（arena 的 ShakeCamera；场景无 shake 方法时跳过）
+            var scene := get_tree().current_scene
+            BerserkFx.spawn(scene, global_position)
+            if scene != null and scene.has_method("shake"):
+                scene.shake()
+        elif action == &"soul_grasp" and i == 0:
+            # 吸取开始：起视觉容器（鬼手+漩涡+光球+五弧线），重置蓄力计时
+            soul_grasp_absorb_left = SOUL_GRASP_ABSORB_MAX
+            soul_grasp_fx = SoulGraspFx.spawn(sprite, SOUL_GRASP_HAND_OFFSET, facing, self)
+        elif action == &"soul_grasp" and i == 6:
+            # 斩击段起点：吸取视觉退场 + 放开被吸目标，前方放斩击爆发（播完自毁）
+            _release_soul_grasp_pull()
+            if soul_grasp_fx != null:
+                soul_grasp_fx.play_slash()
+                soul_grasp_fx = null
+        elif action == &"throw" and i == 2:
+            var blade := Knife.new()
+            blade.facing = facing
+            blade.power = _damage(14)
+            get_parent().add_child(blade)
+            blade.global_position = global_position + Vector2(facing * 42.0, 0.0)
+    last_frame = index
+    _render_pose(index)
+
+## 怒气爆发单段：首段击飞，后续段在空中续浮；8 段合计 24 点。
+func _eruption_tick() -> void:
+    if eruption_tick_left <= 0:
+        return
+    var is_first: bool = eruption_tick_left == ERUPTION_TICKS
+    eruption_tick_left -= 1
+    eruption_tick_clock = ERUPTION_TICK_GAP
+    if is_first:
+        $Swing.play()
+    Combat.strike_area(get_tree(), eruption_tick_origin, 150.0, elevation, _damage(ERUPTION_TICK_DAMAGE), 1.0 if is_first else 0.0)
+
+## 返回朝向前方最近的受击目标（未命中则返回 null）。
+func _front_target() -> Node2D:
+    var best: Node2D = null
+    var best_dist := 1.0e9
+    for target in get_tree().get_nodes_in_group("fighter_targets"):
+        if not target is Node2D:
+            continue
+        var offset: Vector2 = (target as Node2D).global_position - global_position
+        var ahead := offset.x * facing
+        if ahead < 0.0 or ahead > 180.0 or absf(offset.y) > 48.0:
+            continue
+        if ahead < best_dist:
+            best_dist = ahead
+            best = target as Node2D
+    return best
+
+## 当前 X 普攻的连段序列，由 buff 状态决定。
+func _combo() -> Array:
+    if buff_left > 0.0 and frenzy_left > 0.0:
+        return DUAL_CUTS_SHORT  # 血狂+暴走：双刀前两段循环
+    elif buff_left > 0.0:
+        return DUAL_CUTS        # 血之狂暴：双刀四段循环
+    return CUTS                 # 无 buff / 只暴走：单刀三段（暴走时加速）
+
+func _damage(base: int) -> int:
+    return roundi(base * 1.4) if buff_left > 0.0 else base
+
+func _spawn_slash() -> void:
+    var icon: int = SLASH_ICON.get(action, 0)
+    var where: Vector2 = global_position + Vector2(facing * 78.0, -104.0 - elevation)
+    FlashFx.spawn(get_tree().current_scene, icon, where, facing, 2.1, 0.16)
+
+func _start(next: StringName) -> void:
+    if action == next:
+        return
+    if action == &"soul_grasp" and next != &"soul_grasp":
+        # 离开噬魂封魔斩（被打断/自然结束）：视觉容器与蓄力状态一并回收
+        soul_grasp_absorb_left = 0.0
+        if soul_grasp_fx != null:
+            soul_grasp_fx.abort()
+            soul_grasp_fx = null
+        _release_soul_grasp_pull()
+    if action == &"soul_hand" and next != &"soul_hand":
+        # 离开噬魂之手（被打断/自然结束）：视觉容器与蓄力状态一并回收，吸住的目标放开
+        soul_hand_absorb_left = 0.0
+        if soul_hand_fx != null:
+            soul_hand_fx.abort()
+            soul_hand_fx = null
+        if absorb_target != null and is_instance_valid(absorb_target) and absorb_target.has_method("release_pull"):
+            absorb_target.release_pull()
+        absorb_target = null
+    action = next
+    elapsed = 0.0
+    last_frame = -1
+    chain_queued = false
+    guard_flash = 0.0
+    blood_sword_hit_done = false
+    if next in [&"slam", &"earth_crush"]:
+        slam_launched = false
+        slam_land_hold = 0.0
+        action_held_time = 0.0
+    _render_pose(0)
+    action_changed.emit(action)
+
+func _render_pose(index: int) -> void:
+    sprite.animation = action
+    sprite.frame = index
+    _sync_outline()
+
+func _update_art() -> void:
+    sprite.position.y = -roundf(elevation)
+    sprite.flip_h = facing < 0
+    _sync_outline()
+    shadow.scale = Vector2.ONE * (1.0 - minf(elevation / 370.0, 0.36))
+    # 血之狂暴视觉：红染强度 + 飘血显隐随 buff 实时开关，保留旧光环的呼吸感
+    var fury_on := buff_left > 0.0
+    _tint_mat.set_shader_parameter("strength", FURY_TINT_STRENGTH if fury_on else 0.0)
+    _fury_fx.visible = fury_on
+    _fury_fx.modulate.a = 0.85 + 0.15 * sin(buff_left * 8.0)
+    # 飘血帧框底缘对齐脚底：DNF 图集帧带 margin 虚框（get_size 含 padding，
+    # 且 margin.position 会平移可见内容），可见脚底（节点本地）=
+    #   offset.y + margin.pos.y + region.h - get_size().h/2
+    # 飘血自身无 margin 居中绘制，帧框底缘 = 自身 y + 显示半高，令其贴住脚底线。
+    # 各动作帧的 region/margin 不同，所以每帧重算而不是写死常量。
+    if fury_on:
+        var atlas := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
+        var feet_y: float = 0.0
+        if atlas != null:
+            feet_y = sprite.offset.y + atlas.margin.position.y + atlas.region.size.y - atlas.get_size().y * 0.5
+        else:
+            feet_y = sprite.offset.y + sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame).get_size().y * 0.5
+        _fury_fx.position.y = feet_y - BloodFuryFx.DISPLAY_HALF_HEIGHT
+
+func take_hit(from_x: float, knock_down := false) -> bool:
+    if action in [&"hurt", &"down"]:
+        return false
+    var incoming := signf(from_x - global_position.x)
+    if action == &"guard" and incoming * facing >= 0:
+        defended.emit()
+        guard_flash = GUARD_FLASH_TIME  # 成功格挡：闪一次第2帧
+        return false
+    if _has_armor():
+        # 霸体：技能期间被打不中断、不位移，继续当前动作
+        armored.emit()
+        return false
+    pending = &""
+    eruption_tick_left = 0  # 被打断时中断剩余连段
+    eruption_tick_clock = 0.0
+    elevation = 0.0
+    lift_speed = 0.0
+    recoil = -incoming * (185.0 if knock_down else 110.0)
+    _start(&"down" if knock_down else &"hurt")
+    _update_art()
+    return true

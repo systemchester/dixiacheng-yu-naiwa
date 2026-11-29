@@ -1,0 +1,161 @@
+{
+  "canvas": [
+    184,
+    144
+  ],
+  "source_gif": "素材/xs031光效/xs031-DNF-光效/effect301-370/effect313/blood-start.img/0.gif",
+  "source_png_dir": "素材/xs031光效/xs031-DNF-光效/effect301-370/effect313/blood-start.img",
+  "note": "真透明直通Normal；画布原点=奶蛙左手(SOUL_GRASP_HAND_OFFSET 54,-99)；帧位由GIF质心还原，血光从左手向右上飘",
+  "frames": [
+    {
+      "frame": 0,
+      "png_centroid": [
+        70.7,
+        73.04
+      ],
+      "gif_centroid": [
+        71.36,
+        73.07
+      ],
+      "canvas_offset": [
+        1,
+        0
+      ]
+    },
+    {
+      "frame": 1,
+      "png_centroid": [
+        68.27,
+        70.26
+      ],
+      "gif_centroid": [
+        68.36,
+        73.28
+      ],
+      "canvas_offset": [
+        0,
+        3
+      ]
+    },
+    {
+      "frame": 2,
+      "png_centroid": [
+        61.94,
+        62.47
+      ],
+      "gif_centroid": [
+        68.93,
+        72.44
+      ],
+      "canvas_offset": [
+        7,
+        10
+      ]
+    },
+    {
+      "frame": 3,
+      "png_centroid": [
+        48.42,
+        49.16
+      ],
+      "gif_centroid": [
+        67.34,
+        71.12
+      ],
+      "canvas_offset": [
+        19,
+        22
+      ]
+    },
+    {
+      "frame": 4,
+      "png_centroid": [
+        35.76,
+        38.21
+      ],
+      "gif_centroid": [
+        65.63,
+        71.2
+      ],
+      "canvas_offset": [
+        30,
+        33
+      ]
+    },
+    {
+      "frame": 5,
+      "png_centroid": [
+        34.26,
+        31.46
+      ],
+      "gif_centroid": [
+        66.16,
+        71.43
+      ],
+      "canvas_offset": [
+        32,
+        40
+      ]
+    },
+    {
+      "frame": 6,
+      "png_centroid": [
+        50.03,
+        11.03
+      ],
+      "gif_centroid": [
+        95.9,
+        91.04
+      ],
+      "canvas_offset": [
+        46,
+        80
+      ]
+    },
+    {
+      "frame": 7,
+      "png_centroid": [
+        65.28,
+        68.43
+      ],
+      "gif_centroid": [
+        122.67,
+        81.44
+      ],
+      "canvas_offset": [
+        57,
+        13
+      ]
+    },
+    {
+      "frame": 8,
+      "png_centroid": [
+        13.33,
+        17.21
+      ],
+      "gif_centroid": [
+        126.32,
+        77.21
+      ],
+      "canvas_offset": [
+        113,
+        60
+      ]
+    },
+    {
+      "frame": 9,
+      "png_centroid": [
+        17.03,
+        37.47
+      ],
+      "gif_centroid": [
+        125.07,
+        71.56
+      ],
+      "canvas_offset": [
+        108,
+        34
+      ]
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/fx_crush_blade.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="T0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T1"]
+atlas = ExtResource("1")
+region = Rect2(512, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T2"]
+atlas = ExtResource("1")
+region = Rect2(1024, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T3"]
+atlas = ExtResource("1")
+region = Rect2(1536, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T4"]
+atlas = ExtResource("1")
+region = Rect2(2048, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T5"]
+atlas = ExtResource("1")
+region = Rect2(2560, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T6"]
+atlas = ExtResource("1")
+region = Rect2(3072, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T7"]
+atlas = ExtResource("1")
+region = Rect2(3584, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T8"]
+atlas = ExtResource("1")
+region = Rect2(4096, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T9"]
+atlas = ExtResource("1")
+region = Rect2(4608, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T10"]
+atlas = ExtResource("1")
+region = Rect2(5120, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T11"]
+atlas = ExtResource("1")
+region = Rect2(5632, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T12"]
+atlas = ExtResource("1")
+region = Rect2(6144, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T13"]
+atlas = ExtResource("1")
+region = Rect2(6656, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T14"]
+atlas = ExtResource("1")
+region = Rect2(7168, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T15"]
+atlas = ExtResource("1")
+region = Rect2(7680, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T16"]
+atlas = ExtResource("1")
+region = Rect2(8192, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T17"]
+atlas = ExtResource("1")
+region = Rect2(8704, 0, 512, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="T18"]
+atlas = ExtResource("1")
+region = Rect2(9216, 0, 512, 320)
+filter_clip = true
+
+[resource]
+animations = [
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T0")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T1")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T2")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T3")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T4")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T5")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T6")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T7")
+}],
+"loop": 1,
+"name": &"charge",
+"speed": 18.0
+},
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T8")
+}],
+"loop": 0,
+"name": &"up0",
+"speed": 18.0
+},
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T9")
+}],
+"loop": 0,
+"name": &"up1",
+"speed": 18.0
+},
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T10")
+}],
+"loop": 0,
+"name": &"up2",
+"speed": 18.0
+},
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T11")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 18.0
+},
+{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("T12")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T13")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T14")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T15")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T16")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T17")
+},
+{
+"duration": 1.0,
+"texture": SubResource("T18")
+}],
+"loop": 0,
+"name": &"land",
+"speed": 18.0
+}
+]

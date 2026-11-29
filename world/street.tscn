@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/street.png" id="2"]
+
+[ext_resource type="PackedScene" path="res://actors/town_resident.tscn" id="resident"]
+[ext_resource type="AudioStream" path="res://art/town_voice/courier_1.mp3" id="voice_courier_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/courier_2.mp3" id="voice_courier_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/courier_3.mp3" id="voice_courier_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/pungjin_1.mp3" id="voice_pungjin_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/pungjin_2.mp3" id="voice_pungjin_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/grandis_1.mp3" id="voice_grandis_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/grandis_2.mp3" id="voice_grandis_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/grandis_3.mp3" id="voice_grandis_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kanna_1.mp3" id="voice_kanna_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kanna_2.mp3" id="voice_kanna_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kanna_3.mp3" id="voice_kanna_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/herald_1.mp3" id="voice_herald_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/herald_2.mp3" id="voice_herald_2"]
+[ext_resource type="SpriteFrames" path="res://art/idles/courier.tres" id="courier"]
+[ext_resource type="SpriteFrames" path="res://art/idles/pungjin.tres" id="pungjin"]
+[ext_resource type="SpriteFrames" path="res://art/idles/grandis.tres" id="grandis"]
+[ext_resource type="SpriteFrames" path="res://art/idles/kanna.tres" id="kanna"]
+[ext_resource type="SpriteFrames" path="res://art/idles/herald.tres" id="herald"]
+
+[node name="Street" instance=ExtResource("1")]
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Courier" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(340, 351)
+display_name = "街区邮差"
+dialogue = PackedStringArray("给凯莉的信，得赶在收炉前送到。", "看见工匠广场的路牌了吗？", "从路牌向上走，就能找到她。")
+idle_frames = ExtResource("courier")
+spoken_lines = Dictionary[String, AudioStream]({
+"给凯莉的信，得赶在收炉前送到。": ExtResource("voice_courier_1"),
+"看见工匠广场的路牌了吗？": ExtResource("voice_courier_2"),
+"从路牌向上走，就能找到她。": ExtResource("voice_courier_3")
+})
+
+[node name="Pungjin" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(211, 406)
+display_name = "风振"
+dialogue = PackedStringArray("脚跟别抬太高。再来一拳，让我听听拳风。", "试试后跳。脚一落地，重心就得收回来。")
+idle_frames = ExtResource("pungjin")
+spoken_lines = Dictionary[String, AudioStream]({
+"脚跟别抬太高。再来一拳，让我听听拳风。": ExtResource("voice_pungjin_1"),
+"试试后跳。脚一落地，重心就得收回来。": ExtResource("voice_pungjin_2")
+})
+
+[node name="Grandis" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(641, 320)
+display_name = "歌兰蒂斯"
+dialogue = PackedStringArray("我认得这道裂口。你在林子里碰到荆棘了吧？", "坐一会儿。我把绷带卷好，你带在身上。")
+idle_frames = ExtResource("grandis")
+spoken_lines = Dictionary[String, AudioStream]({
+"我认得这道裂口。你在林子里碰到荆棘了吧？": ExtResource("voice_grandis_1"),
+"坐一会儿。我把绷带卷好，你带在身上。": ExtResource("voice_grandis_2"),
+"是米娅托你带来的花签吧？这两片草药正好用得上。": ExtResource("voice_grandis_3")
+})
+
+[node name="Kanna" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(457, 402)
+scale = Vector2(0.82, 0.82)
+display_name = "卡妮娜"
+dialogue = PackedStringArray("嘘，小心篮子！刚换来的鸡蛋都在底下。", "你闻到烤饼香了吗？灯市那家刚开炉。")
+idle_frames = ExtResource("kanna")
+spoken_lines = Dictionary[String, AudioStream]({
+"嘘，小心篮子！刚换来的鸡蛋都在底下。": ExtResource("voice_kanna_1"),
+"你闻到烤饼香了吗？灯市那家刚开炉。": ExtResource("voice_kanna_2"),
+"饼出炉啦？我这就垫好篮子。替我谢谢婆婆。": ExtResource("voice_kanna_3")
+})
+
+[node name="Herald" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(789, 395)
+display_name = "街头布告员"
+dialogue = PackedStringArray("刚贴好的告示又被风吹卷边了。帮我按住这角。", "想接悬赏？月光酒馆里那块板子写得最清楚。")
+idle_frames = ExtResource("herald")
+spoken_lines = Dictionary[String, AudioStream]({
+"刚贴好的告示又被风吹卷边了。帮我按住这角。": ExtResource("voice_herald_1"),
+"想接悬赏？月光酒馆里那块板子写得最清楚。": ExtResource("voice_herald_2")
+})

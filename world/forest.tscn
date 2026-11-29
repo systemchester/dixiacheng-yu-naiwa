@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/forest.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/journey/rooms/thunder_fir.webp" id="panorama"]
+
+[node name="Forest" instance=ExtResource("1")]
+dungeon_index = 0
+spore_spots = Dictionary[int,Vector2]({0: Vector2(780,415), 5: Vector2(573,376)})
+supply_spots = Dictionary[int,Vector2]({2: Vector2(556,395)})
+south_gate_x = Dictionary[int,float]({7: 1630.0})
+room_widths = Dictionary[int,float]({7: 1920.0})
+room_art = Dictionary[int,Texture2D]({7: ExtResource("panorama")})
+formations = Dictionary[int, PackedVector2Array]({
+0: PackedVector2Array(592,352, 412,362, 682,330, 525,418, 548,350),
+1: PackedVector2Array(440,341, 379,423, 615,341, 543,414, 575,376, 659,380, 747,397),
+2: PackedVector2Array(464,412, 398,340, 746,328, 580,362, 688,380),
+4: PackedVector2Array(514,389, 396,328, 593,368, 642,412),
+5: PackedVector2Array(580,326, 421,380, 654,342, 555,419),
+6: PackedVector2Array(630,378),
+7: PackedVector2Array(392,355, 680,403, 903,343, 1120,376, 1350,408, 1535,344)
+})
+hunter_slots = Dictionary[int, int]({5: 1, 7: 5})
+loot_runner_slots = Dictionary[int,int]({1: 6})
+keeper_slots = Dictionary[int, int]({4: 3})
+bramble_spots = Dictionary[int, Vector2]({0: Vector2(422,413), 1: Vector2(471,387), 4: Vector2(505,350)})
+bomber_slots = Dictionary[int, int]({0: 0, 1: 2})
+mender_slots = Dictionary[int, int]({1: 5, 4: 2})
+keg_spots = Dictionary[int, Vector2]({0: Vector2(525,369), 1: Vector2(544,350), 4: Vector2(558,395)})
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")

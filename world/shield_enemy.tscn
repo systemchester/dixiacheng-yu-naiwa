@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://world/shield_enemy.gd" id="2"]
+
+[ext_resource type="Texture2D" path="res://art/field_props/shield.webp" id="3"]
+
+[node name="ShieldBearer" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="GuardPlate" type="Node2D" parent="."]
+position = Vector2(-16,-30)
+
+[node name="Shield" type="Sprite2D" parent="GuardPlate"]
+texture = ExtResource("3")
+scale = Vector2(0.18519, 0.26543)

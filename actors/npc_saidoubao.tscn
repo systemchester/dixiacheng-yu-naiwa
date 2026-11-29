@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://actors/npc_saidoubao.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/saidoubao_frames.tres" id="2"]
+
+[node name="Saidoubao" type="Node2D"]
+script = ExtResource("1")
+label_lift = 35.0
+
+[node name="Shadow" type="Polygon2D" parent="."]
+scale = Vector2(0.8177, 0.8177)
+polygon = PackedVector2Array(-30,-2,-20,-6,-8,-8,8,-8,20,-6,30,-2,20,3,8,6,-8,6,-20,3)
+color = Color(0.09, 0.09, 0.13, 0.42)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.8177, 0.8177)
+sprite_frames = ExtResource("2")
+animation = &"idle"
+offset = Vector2(0, -96)
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]

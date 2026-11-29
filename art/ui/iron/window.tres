@@ -1,0 +1,10 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/ui/iron/window.png" id="skin"]
+
+[resource]
+texture = ExtResource("skin")
+texture_margin_left = 13.0
+texture_margin_top = 20.0
+texture_margin_right = 13.0
+texture_margin_bottom = 9.0

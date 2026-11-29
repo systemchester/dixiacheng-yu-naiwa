@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://world/charge_runner.gd" id="2"]
+
+[node name="ChargeRunner" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Steps" type="AudioStreamPlayer2D" parent="."]
+volume_db = -8.0

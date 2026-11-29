@@ -1,0 +1,66 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://art/fx_ghost_blade1.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="F0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 189, 133)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F1"]
+atlas = ExtResource("1")
+region = Rect2(189, 0, 189, 133)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F2"]
+atlas = ExtResource("1")
+region = Rect2(378, 0, 189, 133)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F3"]
+atlas = ExtResource("1")
+region = Rect2(567, 0, 189, 133)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F4"]
+atlas = ExtResource("1")
+region = Rect2(756, 0, 189, 133)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F5"]
+atlas = ExtResource("1")
+region = Rect2(945, 0, 189, 133)
+filter_clip = true
+
+[resource]
+animations = [{
+"frames": [
+	{
+		"duration": 1.0,
+		"texture": SubResource("F0")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("F1")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("F2")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("F3")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("F4")
+	},
+	{
+		"duration": 1.0,
+		"texture": SubResource("F5")
+	}
+],
+"loop": 0,
+"name": &"ghost_blade1",
+"speed": 10.0
+}]

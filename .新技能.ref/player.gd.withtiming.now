@@ -1,0 +1,387 @@
+extends CharacterBody2D
+
+signal action_changed(action: StringName)
+signal defended
+
+const Combat = preload("res://actors/combat.gd")
+const Knife = preload("res://actors/knife.gd")
+const FlashFx = preload("res://effects/flash_fx.gd")
+const EruptionFx = preload("res://effects/eruption_fx.gd")
+# 攻击动作 → skills.png 里的刀光图标编号（共 6 个，0~5）。
+const SLASH_ICON := {
+	&"cut_1": 0, &"cut_2": 1, &"cut_3": 2, &"cut_4": 3,
+	&"quick_pair": 1, &"dual": 4, &"rise": 5, &"charge": 2,
+	&"thrust": 3, &"overhead": 0, &"scoop": 4, &"air_cut": 5,
+	&"slash_1": 0, &"slash_2": 1, &"slash_3": 3,
+	&"dual_short": 4, &"blood_sword": 2, &"cross": 0, &"soul_hand": 4,
+	&"soul_grasp": 4, &"eruption": 2, &"slam": 5, &"earth_crush": 5,
+}
+const GROUND := [&"idle", &"run", &"guard", &"crouch"]
+# 无 buff 单刀普攻三段；血之狂暴=双刀四连；双buff=双刀前两段。
+const CUTS := [&"slash_1", &"slash_2", &"slash_3"]
+const FRENZY_FPS_SCALE := 1.6  # 只开暴走时单刀攻速倍率
+# 新技能：eruption/cross/slam/soul_hand/soul_grasp/earth_crush/blood_sword 为普通触发；
+# charge/thrust 按键已被覆盖（动画保留），仅在代码里以动作名调用时可用。
+# frenzy(暴走) 是 buff 开关，与 focus 同样走独立分支，不进 SKILLS。
+const SKILLS := [&"rise", &"overhead", &"scoop", &"throw",
+	&"eruption", &"cross", &"slam", &"soul_hand", &"soul_grasp", &"earth_crush", &"blood_sword"]
+const BUFF_DURATION := 999.0
+const LONG_PRESS := 0.3          # 崩山击长按阈值
+const BODY_WIDTH := 64.0         # 1 身位像素
+const BLOOD_DASH := BODY_WIDTH * 2.0  # 血剑前冲 2 身位 = 128px
+# Each entry is [active zero-based frame, forward reach in pixels, base damage].
+const HITS := {
+	&"cut_1": [[1, 144, 10]], &"cut_2": [[2, 148, 12]],
+	&"cut_3": [[1, 126, 14]], &"cut_4": [[1, 166, 20]],
+	&"slash_1": [[2, 140, 12]], &"slash_2": [[2, 146, 14]], &"slash_3": [[3, 158, 20]],
+	&"dual_short": [[3, 146, 10], [10, 151, 12]],
+	&"quick_pair": [[2, 115, 12], [8, 120, 15]],
+	&"rise": [[4, 134, 21]], &"charge": [[2, 122, 23]],
+	&"thrust": [[4, 203, 19]], &"overhead": [[3, 145, 22]],
+	&"scoop": [[6, 169, 24]], &"air_cut": [[1, 90, 20]],
+	&"dual": [[3, 146, 10], [8, 151, 11], [15, 142, 12], [21, 169, 19]],
+	# 新技能命中帧：[帧, 前伸, 伤害]
+	&"blood_sword": [[11, 150, 26], [12, 150, 26], [13, 150, 26]],
+	&"cross": [[2, 140, 14], [8, 132, 16], [13, 150, 22]],
+	&"soul_hand": [[2, 130, 18]],
+	&"soul_grasp": [[11, 138, 26]],
+}
+
+@export var walk_speed := 205.0
+@export var sprint_speed := 348.0
+@export var depth_ratio := 0.58
+@export var jump_speed := 488.0
+@export var gravity := 1310.0
+@export var limit_movement := false
+@export var floor_bounds := Rect2(44, 308, 872, 135)
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var shadow: Polygon2D = $Shadow
+@onready var aura: Node2D = $Aura
+
+var action: StringName = &"idle"
+var facing := 1
+var elevation := 0.0
+var lift_speed := 0.0
+var buff_left := 0.0
+var frenzy_left := 0.0
+var elapsed := 0.0
+var last_frame := -1
+var pending: StringName = &""
+var buffer_left := 0.0
+var chain_queued := false
+var air_attack_used := false
+var recoil := 0.0
+var action_held_time := 0.0     # 崩山击：按键按住时长，判定短按/长按
+var slam_launched := false      # 崩山击：是否已起跳
+var slam_land_hold := 0.0       # 崩山击：落地后保持 F69 的剩余时间
+var dash_left := 0.0            # 血剑：剩余前冲距离
+var absorb_target: Node2D = null  # 噬魂系：当前被吸取的目标
+var blood_sword_hit_done := false  # 血剑：冲锋段命中一次后不再重复结算
+
+func _ready() -> void:
+	sprite.pause()
+	_render_pose(0)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo:
+		return
+	var request: StringName = &""
+	if event.is_action_pressed("attack"):
+		if action in CUTS:
+			chain_queued = true
+			return
+		request = &"attack"
+	elif event.is_action_pressed("leap"):
+		request = &"jump"
+	elif event.is_action_pressed("focus"):
+		# Q 是蓄势强化开关：蓄势中或已激活时再按则取消，否则播蓄势动画开场。
+		if buff_left > 0.0 or action == &"focus":
+			buff_left = 0.0
+			if action == &"focus":
+				_start(&"idle")  # 中断蓄势，防止后续帧再次开启 buff
+		else:
+			request = &"focus"
+	elif event.is_action_pressed("frenzy"):
+		# W 是暴走开关：与蓄势各自独立计时。暴走期间普攻走双刀（阶段3做分段限制）。
+		if frenzy_left > 0.0 or action == &"frenzy":
+			frenzy_left = 0.0
+			if action == &"frenzy":
+				_start(&"idle")
+		else:
+			request = &"frenzy"
+	else:
+		for skill in SKILLS:
+			if event.is_action_pressed(skill):
+				request = skill
+				break
+	if request != &"":
+		pending = request
+		buffer_left = 0.23
+
+func _physics_process(delta: float) -> void:
+	var axis := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var sprint := Input.is_action_pressed("sprint")
+	if action in GROUND and axis.x != 0.0:
+		facing = 1 if axis.x > 0.0 else -1
+	if pending != &"":
+		_try_request(sprint)
+		buffer_left -= delta
+		if buffer_left <= 0.0:
+			pending = &""
+	elapsed += delta
+	buff_left = maxf(0.0, buff_left - delta)
+	frenzy_left = maxf(0.0, frenzy_left - delta)
+	velocity = Vector2.ZERO
+	if action in GROUND:
+		_ground_motion(axis, sprint)
+	elif action == &"jump" or action == &"air_cut":
+		_air_motion(axis, sprint, delta)
+	elif action in [&"slam", &"earth_crush"]:
+		_slam_motion(axis, delta)
+	else:
+		_action_motion(delta)
+	move_and_slide()
+	if limit_movement:
+		position = position.clamp(floor_bounds.position, floor_bounds.end)
+	_update_art()
+
+func _try_request(sprint: bool) -> void:
+	if action == &"jump" and pending == &"attack" and not air_attack_used:
+		air_attack_used = true
+		_start(&"air_cut")
+	elif action not in GROUND:
+		return
+	elif pending == &"jump":
+		lift_speed = jump_speed
+		elevation = 0.01
+		air_attack_used = false
+		_start(&"jump")
+	elif pending == &"attack":
+		# 普攻 buff 矩阵：
+		# 血之狂暴 + 暴走  → 双刀前两段（dual_short）
+		# 仅血之狂暴        → 双刀四连（dual）
+		# 仅暴走 / 无 buff  → 单刀三段（slash_1；暴走时在 _action_motion 里加速）
+		if buff_left > 0.0 and frenzy_left > 0.0:
+			_start(&"dual_short")
+		elif buff_left > 0.0:
+			_start(&"dual")
+		else:
+			_start(&"slash_1")
+	else:
+		_start(pending)
+	pending = &""
+
+func _ground_motion(axis: Vector2, sprint: bool) -> void:
+	if Input.is_action_pressed("block"):
+		_start(&"guard")
+	elif Input.is_action_pressed("duck"):
+		_start(&"crouch")
+	elif axis != Vector2.ZERO:
+		_start(&"run")
+		velocity = axis * Vector2(1.0, depth_ratio) * (sprint_speed if sprint else walk_speed)
+	else:
+		_start(&"idle")
+	var fps := sprite.sprite_frames.get_animation_speed(action)
+	if action == &"run" and not sprint:
+		fps *= 0.76
+	var count := sprite.sprite_frames.get_frame_count(action)
+	var index := int(elapsed * fps)
+	_render_pose(index % count if action in [&"idle", &"run"] else mini(index, count - 1))
+
+func _air_motion(axis: Vector2, sprint: bool, delta: float) -> void:
+	velocity = axis * Vector2(1.0, depth_ratio) * (sprint_speed if sprint else walk_speed) * 0.78
+	if axis.x != 0.0 and action == &"jump":
+		facing = 1 if axis.x > 0.0 else -1
+	lift_speed -= gravity * delta
+	elevation += lift_speed * delta
+	if elevation <= 0.0 and lift_speed < 0.0:
+		elevation = 0.0
+		lift_speed = 0.0
+		_start(&"idle")
+		return
+	if action == &"air_cut":
+		var index := mini(2, int(elapsed * 16.0))
+		_advance(index)
+		if index >= 1 and lift_speed < 0.0:
+			lift_speed -= 380.0 * delta
+	else:
+		var phase := clampf((jump_speed - lift_speed) / (2.0 * jump_speed), 0.0, 0.999)
+		_render_pose(int(phase * sprite.sprite_frames.get_frame_count(&"jump")))
+
+## 崩山击 / 崩山裂地斩：起跳 → 空中 → 落地砸击 → 保持末帧 3 帧。
+## 长按 S/R 超过 LONG_PRESS 则水平前冲距离 ×1.5；earth_crush 起手多 3 帧准备。
+func _slam_motion(axis: Vector2, delta: float) -> void:
+	var count := sprite.sprite_frames.get_frame_count(action)
+	var fps := sprite.sprite_frames.get_animation_speed(action)
+	var prep_frames := 3 if action == &"earth_crush" else 0
+	var is_prep := elapsed < prep_frames / fps
+	if is_prep:
+		# 准备阶段：站定，播 F151 准备帧
+		_render_pose(mini(int(elapsed * fps), prep_frames - 1))
+	else:
+		if not slam_launched:
+			slam_launched = true
+			lift_speed = jump_speed
+			elevation = 0.01
+			air_attack_used = false
+		# 起跳后前 LONG_PRESS 内仍按住则记为长按，前冲距离放大
+		if elapsed < prep_frames / fps + LONG_PRESS:
+			if Input.is_action_pressed(&"slam") or Input.is_action_pressed(&"earth_crush"):
+				action_held_time += delta
+		lift_speed -= gravity * delta
+		elevation += lift_speed * delta
+		velocity.x = facing * (walk_speed * (1.5 if action_held_time >= LONG_PRESS else 1.0))
+		if axis.x != 0.0 and action == &"slam":
+			facing = 1 if axis.x > 0.0 else -1
+		if elevation <= 0.0 and lift_speed < 0.0:
+			elevation = 0.0
+			lift_speed = 0.0
+			if slam_land_hold == 0.0:
+				# 落地砸击：单次范围命中 + 击飞
+				$Swing.play()
+				_spawn_slash()
+				Combat.strike(get_tree(), global_position, facing, 150.0, 0.0, _damage(28), true)
+				slam_land_hold = 3.0 / fps
+		if slam_land_hold > 0.0:
+			slam_land_hold = maxf(0.0, slam_land_hold - delta)
+			_render_pose(count - 1)  # 落地保持末帧 F69
+			if slam_land_hold == 0.0:
+				_start(&"idle")
+		else:
+			var air_t := elapsed - prep_frames / fps
+			var idx := prep_frames + mini(int(air_t * fps), count - 1 - prep_frames)
+			_render_pose(mini(idx, count - 1))
+
+func _action_motion(delta: float) -> void:
+	var count := sprite.sprite_frames.get_frame_count(action)
+	var fps := sprite.sprite_frames.get_animation_speed(action)
+	# 只开暴走（无血之狂暴）时，单刀三段加速；双刀段不受影响
+	if frenzy_left > 0.0 and buff_left <= 0.0 and action in CUTS:
+		fps *= FRENZY_FPS_SCALE
+	var index := mini(int(elapsed * fps), count - 1)
+	_advance(index)
+	if action == &"blood_sword" and index >= 5:
+		# 血剑：前5帧站定蓄力，第6帧起冲锋；2身位128px分摊在后9帧
+		velocity.x = facing * (BLOOD_DASH / (9.0 / fps))
+	elif action == &"charge" and index <= 2:
+		velocity.x = facing * 410.0
+	elif action == &"quick_pair" and index in [2, 3, 8]:
+		velocity.x = facing * 110.0
+	elif action in CUTS and index <= 1:
+		velocity.x = facing * 42.0
+	elif action in [&"hurt", &"down"]:
+		velocity.x = recoil
+		recoil = move_toward(recoil, 0.0, 640.0 * delta)
+	var hold := 0.37 if action == &"down" else 0.0
+	if elapsed >= count / fps + hold:
+		var part := CUTS.find(action)
+		if chain_queued and part >= 0 and part < CUTS.size() - 1:
+			_start(CUTS[part + 1])
+		else:
+			_start(&"idle")
+
+func _advance(index: int) -> void:
+	for i in range(last_frame + 1, index + 1):
+		for hit in HITS.get(action, []):
+			if hit[0] == i:
+				# 血剑：冲锋三帧只结算一次命中，命中后不再重复打击同一目标
+				if action == &"blood_sword" and blood_sword_hit_done:
+					continue
+				$Swing.play()
+				_spawn_slash()
+				var landed := Combat.strike(get_tree(), global_position, facing, hit[1], elevation, _damage(hit[2]), action == &"rise")
+				if action == &"blood_sword" and landed > 0:
+					blood_sword_hit_done = true
+		if action == &"soul_hand" and i == 2:
+			# 吸取：把身前目标拉到面前
+			var target := _front_target()
+			if target != null and target.has_method("pull_toward"):
+				absorb_target = target
+				target.pull_toward(-facing * 52.0)
+		elif action == &"soul_hand" and i == 4:
+			# 喷出：横向击飞 + 挑飞
+			if absorb_target != null and absorb_target.has_method("spit_out"):
+				absorb_target.spit_out(facing)
+				absorb_target = null
+		elif action == &"eruption" and i == 6:
+			# 怒气爆发：地面红圈 + 向上气柱，以自身为中心的范围伤害
+			EruptionFx.spawn(get_tree().current_scene, global_position)
+			Combat.strike_area(get_tree(), global_position, 150.0, elevation, _damage(24), true)
+		elif action == &"focus" and i == 7:
+			buff_left = BUFF_DURATION
+		elif action == &"frenzy" and i == 6:
+			frenzy_left = BUFF_DURATION
+		elif action == &"throw" and i == 2:
+			var blade := Knife.new()
+			blade.facing = facing
+			blade.power = _damage(14)
+			get_parent().add_child(blade)
+			blade.global_position = global_position + Vector2(facing * 42.0, 0.0)
+	last_frame = index
+	_render_pose(index)
+
+## 返回朝向前方最近的受击目标（未命中则返回 null）。
+func _front_target() -> Node2D:
+	var best: Node2D = null
+	var best_dist := 1.0e9
+	for target in get_tree().get_nodes_in_group("fighter_targets"):
+		if not target is Node2D:
+			continue
+		var offset: Vector2 = (target as Node2D).global_position - global_position
+		var ahead := offset.x * facing
+		if ahead < 0.0 or ahead > 180.0 or absf(offset.y) > 48.0:
+			continue
+		if ahead < best_dist:
+			best_dist = ahead
+			best = target as Node2D
+	return best
+
+func _damage(base: int) -> int:
+	return roundi(base * 1.4) if buff_left > 0.0 else base
+
+func _spawn_slash() -> void:
+	var icon: int = SLASH_ICON.get(action, 0)
+	var where: Vector2 = global_position + Vector2(facing * 78.0, -104.0 - elevation)
+	FlashFx.spawn(get_tree().current_scene, icon, where, facing, 2.1, 0.16)
+
+func _start(next: StringName) -> void:
+	if action == next:
+		return
+	action = next
+	elapsed = 0.0
+	last_frame = -1
+	chain_queued = false
+	blood_sword_hit_done = false
+	if next in [&"slam", &"earth_crush"]:
+		slam_launched = false
+		slam_land_hold = 0.0
+		action_held_time = 0.0
+	_render_pose(0)
+	action_changed.emit(action)
+
+func _render_pose(index: int) -> void:
+	sprite.animation = action
+	sprite.frame = index
+
+func _update_art() -> void:
+	sprite.position.y = -roundf(elevation)
+	sprite.flip_h = facing < 0
+	shadow.scale = Vector2.ONE * (1.0 - minf(elevation / 370.0, 0.36))
+	aura.visible = buff_left > 0.0
+	aura.modulate.a = 0.68 + 0.22 * sin(buff_left * 8.0)
+
+func take_hit(from_x: float, knock_down := false) -> bool:
+	if action in [&"hurt", &"down"]:
+		return false
+	var incoming := signf(from_x - global_position.x)
+	if action == &"guard" and incoming * facing >= 0:
+		defended.emit()
+		return false
+	pending = &""
+	elevation = 0.0
+	lift_speed = 0.0
+	recoil = -incoming * (185.0 if knock_down else 110.0)
+	_start(&"down" if knock_down else &"hurt")
+	_update_art()
+	return true

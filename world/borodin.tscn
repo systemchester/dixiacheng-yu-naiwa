@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://world/borodin.gd" id="2"]
+
+[ext_resource type="AudioStream" path="res://art/swing.wav" id="spin_whoosh"]
+
+[node name="Borodin" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="SpinWhoosh" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("spin_whoosh")
+volume_db = -8.0
+pitch_scale = 0.7

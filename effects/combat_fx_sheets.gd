@@ -1,0 +1,25 @@
+extends RefCounted
+
+const SHEETS := {
+	"impacts/blunt-hit": preload("res://art/pixelfx/combat/blunt-hit.tres"),
+	"impacts/bullet-impact": preload("res://art/pixelfx/combat/bullet-impact.tres"),
+	"melee/claw-swipe": preload("res://art/pixelfx/combat/claw-swipe.tres"),
+	"impacts/crit-hit": preload("res://art/pixelfx/combat/crit-hit.tres"),
+	"melee/dagger-flurry": preload("res://art/pixelfx/combat/dagger-flurry.tres"),
+	"melee/double-slash": preload("res://art/pixelfx/combat/double-slash.tres"),
+	"impacts/ground-slam": preload("res://art/pixelfx/combat/ground-slam.tres"),
+	"melee/hammer-smash": preload("res://art/pixelfx/combat/hammer-smash.tres"),
+	"melee/heavy-cleave": preload("res://art/pixelfx/combat/heavy-cleave.tres"),
+	"impacts/heavy-landing": preload("res://art/pixelfx/combat/heavy-landing.tres"),
+	"impacts/hit-spark": preload("res://art/pixelfx/combat/hit-spark.tres"),
+	"impacts/parry": preload("res://art/pixelfx/combat/parry.tres"),
+	"impacts/ricochet": preload("res://art/pixelfx/combat/ricochet.tres"),
+	"melee/scythe-reap": preload("res://art/pixelfx/combat/scythe-reap.tres"),
+	"impacts/shield-block": preload("res://art/pixelfx/combat/shield-block.tres"),
+	"melee/spear-sweep": preload("res://art/pixelfx/combat/spear-sweep.tres"),
+	"melee/spin-slash": preload("res://art/pixelfx/combat/spin-slash.tres"),
+	"melee/sword-slash": preload("res://art/pixelfx/combat/sword-slash.tres"),
+	"melee/thrust": preload("res://art/pixelfx/combat/thrust.tres"),
+	"melee/uppercut": preload("res://art/pixelfx/combat/uppercut.tres"),
+	"melee/whip-crack": preload("res://art/pixelfx/combat/whip-crack.tres"),
+}

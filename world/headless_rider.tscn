@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/boss_enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://world/headless_rider.gd" id="2"]
+[ext_resource type="AudioStream" path="res://art/swing.wav" id="3"]
+
+[node name="HeadlessRider" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="AxeWhoosh" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3")
+volume_db = -9.0
+pitch_scale = 0.84

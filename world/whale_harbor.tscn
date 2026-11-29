@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="field"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/mooring.webp" id="jetty"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/sailwalk.webp" id="sails"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/anchor_post.webp" id="post"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/wind_altar.webp" id="altar"]
+
+[node name="WhaleHarbor" instance=ExtResource("field")]
+dungeon_index = 4
+room_widths = Dictionary[int,float]({0:1920, 1:1920, 2:1920, 3:1920})
+room_art = Dictionary[int,Texture2D]({0:ExtResource("jetty"), 1:ExtResource("sails"), 2:ExtResource("post"), 3:ExtResource("altar")})
+north_gate_x = Dictionary[int,float]({1:1090})
+south_gate_x = Dictionary[int,float]({2:370})
+bomber_slots = Dictionary[int,int]({1:5})
+keg_spots = Dictionary[int,Vector2]({1:Vector2(930,393)})
+formations = Dictionary[int,PackedVector2Array]({
+0:PackedVector2Array(540,388, 860,336, 1175,404, 1500,351),
+1:PackedVector2Array(428,344, 700,378, 875,421, 1140,349, 1420,385, 1585,413),
+3:PackedVector2Array(510,401, 720,345, 1020,417, 1180,351, 1415,380)
+})

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="field"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/mine.webp" id="a0"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/crypt.webp" id="a1"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/supply.webp" id="a2"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/nest.webp" id="a3"]
+
+[ext_resource type="Texture2D" path="res://art/journey/dusk/guard.webp" id="gate"]
+
+[node name="SwordTomb" instance=ExtResource("field")]
+dungeon_index = 7
+room_widths = Dictionary[int,float]({0:1260, 1:1260, 2:1260, 3:1260, 4:1260})
+room_art = Dictionary[int,Texture2D]({0:ExtResource("a0"), 1:ExtResource("a1"), 2:ExtResource("a2"), 3:ExtResource("a3"), 4:ExtResource("gate")})
+north_gate_x = Dictionary[int,float]({1:950})
+south_gate_x = Dictionary[int,float]({2:370})
+formations = Dictionary[int,PackedVector2Array]({0:PackedVector2Array(370,390, 560,339, 805,417, 1010,360), 1:PackedVector2Array(315,344, 470,378, 660,421, 835,349, 960,385, 1090,413), 3:PackedVector2Array(730,375), 4:PackedVector2Array(725,375)})

@@ -1,0 +1,114 @@
+{
+  "canvas": [
+    205,
+    149
+  ],
+  "play_order": [
+    5,
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_dir": "素材/xs031光效/xs031-DNF-光效/effect301-370/effect304/hardattackblade2.img",
+  "note": "真透明直通Normal；质心居中画布，运行时按刀尖局部坐标逐帧定位",
+  "frames": [
+    {
+      "slot": 0,
+      "source": "5.png",
+      "png_size": [
+        77,
+        80
+      ],
+      "png_centroid": [
+        43.08,
+        39.73
+      ],
+      "canvas_offset": [
+        59,
+        35
+      ]
+    },
+    {
+      "slot": 1,
+      "source": "0.png",
+      "png_size": [
+        175,
+        143
+      ],
+      "png_centroid": [
+        94.04,
+        65.57
+      ],
+      "canvas_offset": [
+        8,
+        9
+      ]
+    },
+    {
+      "slot": 2,
+      "source": "1.png",
+      "png_size": [
+        148,
+        131
+      ],
+      "png_centroid": [
+        84.07,
+        61.08
+      ],
+      "canvas_offset": [
+        18,
+        13
+      ]
+    },
+    {
+      "slot": 3,
+      "source": "2.png",
+      "png_size": [
+        186,
+        129
+      ],
+      "png_centroid": [
+        110.56,
+        82.4
+      ],
+      "canvas_offset": [
+        -8,
+        -8
+      ]
+    },
+    {
+      "slot": 4,
+      "source": "3.png",
+      "png_size": [
+        194,
+        108
+      ],
+      "png_centroid": [
+        121.74,
+        63.31
+      ],
+      "canvas_offset": [
+        -19,
+        11
+      ]
+    },
+    {
+      "slot": 5,
+      "source": "4.png",
+      "png_size": [
+        195,
+        80
+      ],
+      "png_centroid": [
+        132.75,
+        40.45
+      ],
+      "canvas_offset": [
+        -30,
+        34
+      ]
+    }
+  ]
+}

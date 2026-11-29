@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/port.png" id="2"]
+[ext_resource type="PackedScene" path="res://actors/town_resident.tscn" id="resident"]
+[ext_resource type="AudioStream" path="res://art/town_voice/captain_1.mp3" id="voice_captain_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/captain_2.mp3" id="voice_captain_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/captain_3.mp3" id="voice_captain_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/navigator_1.mp3" id="voice_navigator_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/navigator_2.mp3" id="voice_navigator_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/rigger_1.mp3" id="voice_rigger_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/rigger_2.mp3" id="voice_rigger_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/rigger_3.mp3" id="voice_rigger_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/diver_1.mp3" id="voice_diver_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/diver_2.mp3" id="voice_diver_2"]
+[ext_resource type="SpriteFrames" path="res://art/idles/captain.tres" id="captain"]
+[ext_resource type="SpriteFrames" path="res://art/idles/navigator.tres" id="navigator"]
+[ext_resource type="SpriteFrames" path="res://art/idles/rigger.tres" id="rigger"]
+[ext_resource type="SpriteFrames" path="res://art/idles/diver.tres" id="diver"]
+
+[node name="Port" instance=ExtResource("1")]
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Captain" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(209, 331)
+display_name = "老船长罗恩"
+dialogue = PackedStringArray("听见钟响了吗？潮头到了，可以解缆。", "去云鲸航线就往东。别把回程的船票弄湿了。")
+idle_frames = ExtResource("captain")
+spoken_lines = Dictionary[String, AudioStream]({
+"听见钟响了吗？潮头到了，可以解缆。": ExtResource("voice_captain_1"),
+"去云鲸航线就往东。别把回程的船票弄湿了。": ExtResource("voice_captain_2"),
+"雨再大也照常开船。回去让布告员把船期贴上。": ExtResource("voice_captain_3")
+})
+
+[node name="Navigator" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(405, 402)
+scale = Vector2(0.97, 0.97)
+display_name = "领航员伊娜"
+dialogue = PackedStringArray("鲸背风港在这里。海图上这道弧线是鲸的背脊。", "人偶玄关也从东边登船。到工坊后，小心脚下的线。")
+idle_frames = ExtResource("navigator")
+spoken_lines = Dictionary[String, AudioStream]({
+"鲸背风港在这里。海图上这道弧线是鲸的背脊。": ExtResource("voice_navigator_1"),
+"人偶玄关也从东边登船。到工坊后，小心脚下的线。": ExtResource("voice_navigator_2")
+})
+
+[node name="Rigger" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(587, 330)
+display_name = "缆工阿嵩"
+dialogue = PackedStringArray("别踩绳圈，船一动，缆绳比鞭子还快。", "我打的是活结。潮再高，一拉也能解开。")
+idle_frames = ExtResource("rigger")
+spoken_lines = Dictionary[String, AudioStream]({
+"别踩绳圈，船一动，缆绳比鞭子还快。": ExtResource("voice_rigger_1"),
+"我打的是活结。潮再高，一拉也能解开。": ExtResource("voice_rigger_2"),
+"新帆照旧帆裁，右舷多留一掌。替我转告哈桑。": ExtResource("voice_rigger_3")
+})
+
+[node name="Diver" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(759, 401)
+scale = Vector2(0.94, 0.94)
+display_name = "潜水员铜铃"
+dialogue = PackedStringArray("替我听听头盔边上。漏气的时候，会有细细的哨音。", "海底比夜里还安静，只有锚链拖过石头的声音。")
+idle_frames = ExtResource("diver")
+spoken_lines = Dictionary[String, AudioStream]({
+"替我听听头盔边上。漏气的时候，会有细细的哨音。": ExtResource("voice_diver_1"),
+"海底比夜里还安静，只有锚链拖过石头的声音。": ExtResource("voice_diver_2")
+})

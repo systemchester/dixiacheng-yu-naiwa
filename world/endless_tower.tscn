@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Script" path="res://world/endless_tower.gd" id="2"]
+
+[node name="EndlessTower" instance=ExtResource("1")]
+script = ExtResource("2")
+dungeon_index = 0

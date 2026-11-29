@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/market.png" id="2"]
+[ext_resource type="PackedScene" path="res://actors/town_resident.tscn" id="resident"]
+[ext_resource type="AudioStream" path="res://art/town_voice/lampmaker_1.mp3" id="voice_lampmaker_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/lampmaker_2.mp3" id="voice_lampmaker_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/florist_1.mp3" id="voice_florist_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/florist_2.mp3" id="voice_florist_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/draper_1.mp3" id="voice_draper_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/draper_2.mp3" id="voice_draper_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/draper_3.mp3" id="voice_draper_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/baker_1.mp3" id="voice_baker_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/baker_2.mp3" id="voice_baker_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/baker_3.mp3" id="voice_baker_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/storyteller_1.mp3" id="voice_storyteller_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/storyteller_2.mp3" id="voice_storyteller_2"]
+[ext_resource type="SpriteFrames" path="res://art/idles/lampmaker.tres" id="lampmaker"]
+[ext_resource type="SpriteFrames" path="res://art/idles/florist.tres" id="florist"]
+[ext_resource type="SpriteFrames" path="res://art/idles/draper.tres" id="draper"]
+[ext_resource type="SpriteFrames" path="res://art/idles/baker.tres" id="baker"]
+[ext_resource type="SpriteFrames" path="res://art/idles/storyteller.tres" id="storyteller"]
+
+[node name="Market" instance=ExtResource("1")]
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="Lampmaker" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(171, 333)
+display_name = "灯匠柳伯"
+dialogue = PackedStringArray("站近一点，替我挡挡风。这层灯纸还没糊牢。", "灯一排排点亮，码头的船就知道往哪边靠了。")
+idle_frames = ExtResource("lampmaker")
+spoken_lines = Dictionary[String, AudioStream]({
+"站近一点，替我挡挡风。这层灯纸还没糊牢。": ExtResource("voice_lampmaker_1"),
+"灯一排排点亮，码头的船就知道往哪边靠了。": ExtResource("voice_lampmaker_2")
+})
+
+[node name="Florist" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(315, 412)
+scale = Vector2(0.95, 0.95)
+display_name = "花贩米娅"
+dialogue = PackedStringArray("你衣角上沾着花粉。今天林里的花开了吧？", "这束晚香花是酒馆订的，留到月亮升起来再送。")
+idle_frames = ExtResource("florist")
+spoken_lines = Dictionary[String, AudioStream]({
+"你衣角上沾着花粉。今天林里的花开了吧？": ExtResource("voice_florist_1"),
+"这束晚香花是酒馆订的，留到月亮升起来再送。": ExtResource("voice_florist_2")
+})
+
+[node name="Draper" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(473, 332)
+display_name = "绸商哈桑"
+dialogue = PackedStringArray("把布边往光里一转，看，蓝里面还透着一点紫。", "码头的风咸，做船帆可不能用这种细布。")
+idle_frames = ExtResource("draper")
+spoken_lines = Dictionary[String, AudioStream]({
+"把布边往光里一转，看，蓝里面还透着一点紫。": ExtResource("voice_draper_1"),
+"码头的风咸，做船帆可不能用这种细布。": ExtResource("voice_draper_2"),
+"护腕里衬要用细纹软绸，我给学徒留好了。": ExtResource("voice_draper_3")
+})
+
+[node name="Baker" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(629, 410)
+scale = Vector2(0.88, 0.88)
+display_name = "烤饼婆婆"
+dialogue = PackedStringArray("刚出炉的饼烫着呢，托住底下这片叶子。", "说书的一开口，等饼的人就忘了排队。")
+idle_frames = ExtResource("baker")
+spoken_lines = Dictionary[String, AudioStream]({
+"刚出炉的饼烫着呢，托住底下这片叶子。": ExtResource("voice_baker_1"),
+"说书的一开口，等饼的人就忘了排队。": ExtResource("voice_baker_2"),
+"多撒芝麻，我记下了。告诉卡妮娜，明早来取。": ExtResource("voice_baker_3")
+})
+
+[node name="Storyteller" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(786, 342)
+display_name = "说书人闻舟"
+dialogue = PackedStringArray("那巨鲸翻了个身，船上的人还以为天亮了。", "后来呢？领航员就在码头，你听她亲口讲。")
+idle_frames = ExtResource("storyteller")
+spoken_lines = Dictionary[String, AudioStream]({
+"那巨鲸翻了个身，船上的人还以为天亮了。": ExtResource("voice_storyteller_1"),
+"后来呢？领航员就在码头，你听她亲口讲。": ExtResource("voice_storyteller_2")
+})

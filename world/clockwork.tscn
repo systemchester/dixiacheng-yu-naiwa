@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arena/dummy.tscn" id="1"]
+[ext_resource type="Script" path="res://world/clockwork.gd" id="2"]
+[ext_resource type="Texture2D" path="res://art/journey/clockwork.png" id="3"]
+
+[node name="Clockwork" instance=ExtResource("1")]
+script = ExtResource("2")
+metadata/hit_height = 52.0
+metadata/hit_radius = 22.0
+
+[node name="Body" parent="." index="1"]
+texture = ExtResource("3")

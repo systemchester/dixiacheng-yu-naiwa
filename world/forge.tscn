@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/forge.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/journey/rooms/copper_foundry.webp" id="panorama"]
+
+[node name="Forge" instance=ExtResource("1")]
+dungeon_index = 1
+south_gate_x = Dictionary[int, float]({0: 610.0})
+north_gate_x = Dictionary[int,float]({7: 280.0})
+room_widths = Dictionary[int,float]({7: 1920.0})
+room_art = Dictionary[int,Texture2D]({7: ExtResource("panorama")})
+formations = Dictionary[int, PackedVector2Array]({
+0: PackedVector2Array(652,343, 458,328, 420,425, 549,405, 545,342, 718,369),
+1: PackedVector2Array(525,322, 406,384, 705,400, 587,418, 604,343, 755,325, 742,372),
+2: PackedVector2Array(455,337, 379,408, 718,339, 544,380, 603,416, 696,376),
+3: PackedVector2Array(442,398, 668,351, 560,417, 486,330),
+5: PackedVector2Array(677,413, 289,390, 713,365, 790,421),
+6: PackedVector2Array(630,378),
+7: PackedVector2Array(512,337, 670,389, 854,417, 1040,367, 1250,336, 1440,386, 1640,351)
+})
+smith_slots = Dictionary[int, int]({0: 2, 1: 0})
+rail_starts = Dictionary[int, Vector2]({0: Vector2(256,425), 1: Vector2(360,318), 3: Vector2(527,421)})
+hopper_spots = Dictionary[int, Vector2]({0: Vector2(451,343), 1: Vector2(512,385), 5: Vector2(502,358)})
+hook_slots = Dictionary[int, int]({3: 2})
+bomber_slots = Dictionary[int, int]({0: 0, 1: 5, 2: 0, 3: 1, 7: 6})
+mender_slots = Dictionary[int, int]({0: 5, 1: 6})
+keg_spots = Dictionary[int, Vector2]({0: Vector2(531,365), 1: Vector2(539,402), 3: Vector2(605,390)})
+vent_positions = Dictionary[int, Vector2]({0: Vector2(420,388), 1: Vector2(588,372), 3: Vector2(431,355)})
+quench_spots = Dictionary[int, Vector2]({2: Vector2(535,368), 3: Vector2(548,355)})
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")

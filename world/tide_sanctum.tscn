@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="field"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/tide_arch.webp" id="arch"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/coral_hall.webp" id="hall"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/water_court.webp" id="court"]
+[ext_resource type="Texture2D" path="res://art/journey/whale/whale_heart.webp" id="heart"]
+
+[node name="TideSanctum" instance=ExtResource("field")]
+dungeon_index = 5
+room_widths = Dictionary[int,float]({0:1920, 1:1920, 2:1920, 3:1920})
+room_art = Dictionary[int,Texture2D]({0:ExtResource("arch"), 1:ExtResource("hall"), 2:ExtResource("court"), 3:ExtResource("heart")})
+north_gate_x = Dictionary[int,float]({0:1640})
+south_gate_x = Dictionary[int,float]({1:315})
+mender_slots = Dictionary[int,int]({1:5})
+shade_slots = Dictionary[int,int]({0:3})
+formations = Dictionary[int,PackedVector2Array]({
+0:PackedVector2Array(440,375, 690,411, 952,346, 1275,375, 1450,409),
+1:PackedVector2Array(534,341, 754,383, 915,420, 1100,351, 1335,402, 1530,358),
+3:PackedVector2Array(570,341, 860,415, 1130,346, 1250,418, 1460,385)
+})

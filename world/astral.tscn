@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/astral.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/journey/shard_court.png" id="court"]
+
+[node name="Astral" instance=ExtResource("1")]
+dungeon_index = 3
+room_art = Dictionary[int, Texture2D]({7: ExtResource("court")})
+formations = Dictionary[int, PackedVector2Array]({
+0: PackedVector2Array(724,336, 435,415, 588,346, 522,417),
+1: PackedVector2Array(452,375, 640,412, 758,353, 610,326),
+2: PackedVector2Array(655,389, 714,342, 752,412, 452,350, 501,403),
+3: PackedVector2Array(513,384, 735,393, 693,324, 444,332),
+4: PackedVector2Array(536,344, 426,416, 675,393),
+6: PackedVector2Array(432,374, 471,423, 729,333, 553,343, 666,382),
+7: PackedVector2Array(732,341, 380,416, 440,324, 693,393)
+})
+mirror_slots = Dictionary[int, int]({1: 3, 2: 0, 3: 1})
+shade_slots = Dictionary[int, int]({0: 1, 4: 1})
+moon_screen_spots = Dictionary[int, Vector2]({0: Vector2(389,345), 4: Vector2(522,405), 7: Vector2(573,382)})
+shard_slots = Dictionary[int, int]({7: 0})
+supply_spots = Dictionary[int, Vector2]({7: Vector2(334,378)})
+ward_spots = Dictionary[int, Vector2]({0: Vector2(664,365), 2: Vector2(554,366), 3: Vector2(642,366)})
+bomber_slots = Dictionary[int, int]({1: 1, 3: 2})
+mender_slots = Dictionary[int, int]({0: 0, 2: 1, 4: 2})
+keg_spots = Dictionary[int, Vector2]({0: Vector2(540,371), 1: Vector2(551,365), 3: Vector2(590,399), 4: Vector2(602,365)})
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")

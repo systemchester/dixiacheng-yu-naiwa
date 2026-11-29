@@ -1,0 +1,51 @@
+class_name EruptionFx
+extends Node2D
+
+## 怒气爆发临时特效：地面红圈扩散 + 向上喷出的红色尖刺柱。
+## 程序化占位，之后补美术素材可直接替换本脚本或加子精灵。
+
+const RED := Color(0.86, 0.06, 0.08, 1.0)
+const DARK_RED := Color(0.45, 0.02, 0.04, 1.0)
+const _LIFE := 0.62
+
+var _age: float = 0.0
+
+## 挂在场景树内后调用；坐标即角色脚下。
+static func spawn(parent: Node, where: Vector2) -> EruptionFx:
+	var fx := EruptionFx.new()
+	parent.add_child(fx)
+	fx.z_index = 15
+	fx.global_position = where
+	return fx
+
+func _process(delta: float) -> void:
+	_age += delta
+	queue_redraw()
+	if _age >= _LIFE:
+		queue_free()
+
+func _draw() -> void:
+	var t: float = clampf(_age / _LIFE, 0.0, 1.0)
+	var alpha: float = 1.0 - t * t
+	# 地面红圈：随进度向外扩散的环（正圆，靠 y 方向压扁由父节点 scale 无法在 _draw 实现，用正圆代替）
+	var ring_r: float = 24.0 + t * 78.0
+	var c1 := RED
+	c1.a = alpha * 0.9
+	var c2 := DARK_RED
+	c2.a = alpha * 0.5
+	draw_arc(Vector2(0, 0), ring_r, 0.0, TAU, 32, c1, 3.0)
+	draw_arc(Vector2(0, 0), ring_r * 0.7, 0.0, TAU, 32, c2, 2.0)
+	# 向上喷出的尖刺柱：t 0.15 起冒出，0.5 达峰后回落
+	var rise: float = clampf((t - 0.12) / 0.38, 0.0, 1.0)
+	var fall: float = 1.0 - clampf((t - 0.62) / 0.38, 0.0, 1.0)
+	var h: float = 150.0 * rise * fall
+	if h > 1.0:
+		for i in range(6):
+			var ox: float = -34.0 + i * 13.0
+			var tip_y: float = -h * (0.7 + 0.3 * sin(float(i) * 1.7))
+			var col := RED if i % 2 == 0 else DARK_RED
+			col.a = alpha
+			var pts := PackedVector2Array([
+				Vector2(ox - 8.0, 0.0), Vector2(ox, tip_y), Vector2(ox + 8.0, 0.0),
+			])
+			draw_colored_polygon(pts, col)

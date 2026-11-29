@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/roster.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://art/fighter_frames.tres" id="2"]
+
+[ext_resource type="Script" path="res://actors/idle_portrait.gd" id="portrait"]
+[ext_resource type="SpriteFrames" path="res://art/idles/ranger.tres" id="ranger"]
+[ext_resource type="SpriteFrames" path="res://art/idles/brawler.tres" id="brawler"]
+[ext_resource type="SpriteFrames" path="res://art/idles/mage.tres" id="mage"]
+
+[node name="CharacterRoster" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Swordsman" type="AnimatedSprite2D" parent="."]
+position = Vector2(145,397)
+scale = Vector2(1.45,1.45)
+texture_filter = 1
+sprite_frames = ExtResource("2")
+animation = &"idle"
+autoplay = "idle"
+offset = Vector2(0,-154)
+
+[node name="Ranger" type="AnimatedSprite2D" parent="."]
+position = Vector2(368,397)
+self_modulate = Color(0.71,0.745,0.796,1)
+texture_filter = 1
+sprite_frames = ExtResource("ranger")
+animation = &"idle"
+script = ExtResource("portrait")
+display_height = 184.0
+
+[node name="Brawler" type="AnimatedSprite2D" parent="."]
+position = Vector2(592,397)
+self_modulate = Color(0.71,0.745,0.796,1)
+texture_filter = 1
+sprite_frames = ExtResource("brawler")
+animation = &"idle"
+script = ExtResource("portrait")
+display_height = 184.0
+
+[node name="Mage" type="AnimatedSprite2D" parent="."]
+position = Vector2(815,397)
+self_modulate = Color(0.71,0.745,0.796,1)
+texture_filter = 1
+sprite_frames = ExtResource("mage")
+animation = &"idle"
+script = ExtResource("portrait")
+display_height = 184.0

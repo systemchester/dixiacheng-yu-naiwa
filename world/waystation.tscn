@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="field"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/waystation.webp" id="town"]
+[ext_resource type="PackedScene" path="res://actors/town_resident.tscn" id="resident"]
+[ext_resource type="SpriteFrames" path="res://art/idles/lampmaker.tres" id="keeper"]
+
+[node name="DuskWaystation" instance=ExtResource("field")]
+
+[node name="Backdrop" parent="." index="0"]
+position = Vector2(480,270)
+texture = ExtResource("town")
+
+[node name="Lamplighter" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(535,359)
+display_name = "守灯人奥恩"
+dialogue = PackedStringArray("沿东门出营就到王陵外围。五座誓殿，各有一位守印骑士。", "风往东吹，留心脚下的地刺。守护架盾就绕背，冰刺追来要换位。避开陨石落点，别一直盯着光骑士。", "听见地底的剑鸣了吗？进悲鸣剑冢，穿过埋骨甬道。封印室里，那把剑自己会动。")
+idle_frames = ExtResource("keeper")

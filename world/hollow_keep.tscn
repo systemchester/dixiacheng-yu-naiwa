@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="field"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/wind.webp" id="a0"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/guard.webp" id="a1"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/frost.webp" id="a2"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/ember.webp" id="a3"]
+[ext_resource type="Texture2D" path="res://art/journey/dusk/light.webp" id="a4"]
+
+[ext_resource type="Texture2D" path="res://art/journey/dusk/throne.webp" id="throne"]
+
+[node name="RoyalRelic" instance=ExtResource("field")]
+dungeon_index = 8
+room_widths = Dictionary[int,float]({0:1260, 1:1260, 2:1260, 3:1260, 4:1260, 5:1260})
+room_art = Dictionary[int,Texture2D]({0:ExtResource("a0"), 1:ExtResource("a1"), 2:ExtResource("a2"), 3:ExtResource("a3"), 4:ExtResource("a4"), 5:ExtResource("throne")})
+formations = Dictionary[int,PackedVector2Array]({0:PackedVector2Array(736,375), 1:PackedVector2Array(736,375), 2:PackedVector2Array(736,375), 3:PackedVector2Array(736,375), 4:PackedVector2Array(736,375), 5:PackedVector2Array(790,375)})

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/field.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://art/journey/artisan.png" id="2"]
+
+[ext_resource type="PackedScene" path="res://actors/town_resident.tscn" id="resident"]
+[ext_resource type="AudioStream" path="res://art/town_voice/danjin_1.mp3" id="voice_danjin_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/danjin_2.mp3" id="voice_danjin_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_1.mp3" id="voice_kiri_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_2.mp3" id="voice_kiri_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_3.mp3" id="voice_kiri_3"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_4.mp3" id="voice_kiri_4"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_5.mp3" id="voice_kiri_5"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_6.mp3" id="voice_kiri_6"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_7.mp3" id="voice_kiri_7"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_8.mp3" id="voice_kiri_8"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_9.mp3" id="voice_kiri_9"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_10.mp3" id="voice_kiri_10"]
+[ext_resource type="AudioStream" path="res://art/town_voice/kiri_11.mp3" id="voice_kiri_11"]
+[ext_resource type="AudioStream" path="res://art/town_voice/sinda_1.mp3" id="voice_sinda_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/sinda_2.mp3" id="voice_sinda_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/norton_1.mp3" id="voice_norton_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/norton_2.mp3" id="voice_norton_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/leatherworker_1.mp3" id="voice_leatherworker_1"]
+[ext_resource type="AudioStream" path="res://art/town_voice/leatherworker_2.mp3" id="voice_leatherworker_2"]
+[ext_resource type="AudioStream" path="res://art/town_voice/leatherworker_3.mp3" id="voice_leatherworker_3"]
+[ext_resource type="SpriteFrames" path="res://art/idles/danjin.tres" id="danjin"]
+[ext_resource type="SpriteFrames" path="res://art/idles/kiri.tres" id="kiri"]
+[ext_resource type="Script" path="res://actors/kiri.gd" id="kiri_dialogue"]
+[ext_resource type="Texture2D" path="res://art/field_props/danjin_jar_stall.webp" id="jar_stall"]
+[ext_resource type="Texture2D" path="res://art/field_props/kiri_reinforcement_furnace.webp" id="furnace"]
+[ext_resource type="SpriteFrames" path="res://art/idles/sinda.tres" id="sinda"]
+[ext_resource type="SpriteFrames" path="res://art/idles/norton.tres" id="norton"]
+[ext_resource type="SpriteFrames" path="res://art/idles/leatherworker.tres" id="leatherworker"]
+
+[node name="ArtisanSquare" instance=ExtResource("1")]
+
+[node name="Backdrop" parent="." index="0"]
+texture = ExtResource("2")
+
+[node name="JarStall" type="Sprite2D" parent="Actors"]
+texture_filter = 1
+position = Vector2(211, 306)
+texture = ExtResource("jar_stall")
+centered = false
+offset = Vector2(-66, -109)
+
+[node name="ReinforcementFurnace" type="Sprite2D" parent="Actors"]
+texture_filter = 1
+position = Vector2(768, 307)
+texture = ExtResource("furnace")
+centered = false
+offset = Vector2(-75, -154)
+
+[node name="Danjin" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(296, 349)
+display_name = "土罐"
+dialogue = PackedStringArray("轻点儿，这罐子里可藏着宝贝。", "晃一晃？先让我捂住罐口！")
+idle_frames = ExtResource("danjin")
+spoken_lines = Dictionary[String, AudioStream]({
+"轻点儿，这罐子里可藏着宝贝。": ExtResource("voice_danjin_1"),
+"晃一晃？先让我捂住罐口！": ExtResource("voice_danjin_2")
+})
+
+[node name="Kiri" parent="Actors" instance=ExtResource("resident")]
+script = ExtResource("kiri_dialogue")
+position = Vector2(680, 350)
+display_name = "凯莉"
+dialogue = PackedStringArray("来得正好，炉火刚旺起来。", "我在听枪里的弹簧有没有杂音。", "下次从副本回来，给我讲讲战况。")
+idle_frames = ExtResource("kiri")
+spoken_lines = Dictionary[String, AudioStream]({
+"来得正好，炉火刚旺起来。": ExtResource("voice_kiri_1"),
+"我在听枪里的弹簧有没有杂音。": ExtResource("voice_kiri_2"),
+"下次从副本回来，给我讲讲战况。": ExtResource("voice_kiri_3"),
+"这把枪一连射就发烫，得换枚耐热的炉芯。": ExtResource("voice_kiri_4"),
+"去余烬熔炉，从机械牛来身上取一枚，怎么样？": ExtResource("voice_kiri_5"),
+"我要的炉芯，在余烬熔炉深处。": ExtResource("voice_kiri_6"),
+"打倒机械牛来，再带炉芯回来找我。": ExtResource("voice_kiri_7"),
+"这股焦铁味……你找到炉芯了！": ExtResource("voice_kiri_8"),
+"把它给我，报酬已经备好了。": ExtResource("voice_kiri_9"),
+"成交。拿到炉芯，就回工匠广场找我。": ExtResource("voice_kiri_10"),
+"炉芯收到了。金币和药剂都给你装好了。": ExtResource("voice_kiri_11")
+})
+
+[node name="Sinda" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(145, 408)
+scale = Vector2(0.89, 0.89)
+display_name = "辛达"
+dialogue = PackedStringArray("把刃口朝着光。看到那点白了吗？该磨了。", "别急着试刀，先等我把这枚铆钉敲紧。")
+idle_frames = ExtResource("sinda")
+spoken_lines = Dictionary[String, AudioStream]({
+"把刃口朝着光。看到那点白了吗？该磨了。": ExtResource("voice_sinda_1"),
+"别急着试刀，先等我把这枚铆钉敲紧。": ExtResource("voice_sinda_2")
+})
+
+[node name="Norton" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(480, 325)
+display_name = "诺顿"
+dialogue = PackedStringArray("别晃桌子！等这层蓝色沉下去，我才好读数。", "你身上有股机油味。是从余烬熔炉回来的吗？")
+idle_frames = ExtResource("norton")
+spoken_lines = Dictionary[String, AudioStream]({
+"别晃桌子！等这层蓝色沉下去，我才好读数。": ExtResource("voice_norton_1"),
+"你身上有股机油味。是从余烬熔炉回来的吗？": ExtResource("voice_norton_2")
+})
+
+[node name="Leatherworker" parent="Actors" instance=ExtResource("resident")]
+position = Vector2(570, 414)
+scale = Vector2(0.95, 0.95)
+display_name = "皮具学徒"
+dialogue = PackedStringArray("这块皮适合做护腕，折一百回也不会裂。", "凯莉订的枪套，我把扣带缝在了左边。")
+idle_frames = ExtResource("leatherworker")
+spoken_lines = Dictionary[String, AudioStream]({
+"这块皮适合做护腕，折一百回也不会裂。": ExtResource("voice_leatherworker_1"),
+"凯莉订的枪套，我把扣带缝在了左边。": ExtResource("voice_leatherworker_2"),
+"阿嵩的护手我接了，虎口再给他多缝一层皮。": ExtResource("voice_leatherworker_3")
+})

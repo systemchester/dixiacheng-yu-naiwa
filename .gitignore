@@ -1,0 +1,18 @@
+# Godot and local editor caches
+.godot/
+.vscode/
+.idea/
+__pycache__/
+# Local credentials
+.env
+.env.*
+export_credentials.cfg
+*.pem
+*.pfx
+*.p12
+*.keystore
+*.jks
+*.key
+# Generated game exports
+*.exe
+*.pck

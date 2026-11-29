@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/disconnect_notice.gd" id="notice"]
+
+[node name="DisconnectNotice" type="CanvasLayer"]
+process_mode = 3
+layer = 110
+
+[node name="Dialog" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("notice")
